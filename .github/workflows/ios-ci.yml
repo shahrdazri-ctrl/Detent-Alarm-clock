@@ -96,7 +96,7 @@ jobs:
           data = json.loads(raw)["devices"]
           runtimes = sorted([k for k in data.keys() if "iOS-26" in k or "iOS-27" in k], reverse=True)
           preferred_names = ["iPhone 17 Pro", "iPhone 16 Pro", "iPhone 17", "iPhone 16"]
-          for rt in runtimes:
+          for rt in sorted(runtimes, key=lambda k: not k.endswith("iOS-26-2")):
               devs = [d for d in data[rt] if d.get("isAvailable")]
               for name in preferred_names:
                   for d in devs:
@@ -134,7 +134,7 @@ jobs:
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=YES \
-            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_REQUIRED=YES \
             CODE_SIGN_IDENTITY="-" \
             DEVELOPMENT_TEAM="" \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
@@ -143,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf build/UnitTests.xcresult
-          xcodebuild test-without-building \
+          xcodebuild test \
             -project DETENT.xcodeproj \
             -scheme DETENT \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
@@ -156,7 +156,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf build/UITests.xcresult
-          xcodebuild test-without-building \
+          xcodebuild test \
             -project DETENT.xcodeproj \
             -scheme DETENT \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
