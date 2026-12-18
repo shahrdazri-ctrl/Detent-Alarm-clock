@@ -14,8 +14,8 @@
 | M4 | Custom CoreHaptics & Real-Time AVAudioEngine | 2.0h | VERIFIED_GREEN | 7ec315a | 50233459495 | Audio buffer, DSP, haptic construction and simulator launch passed |
 | M5 | Main Hardware Console, Rotary Wheel & Arm Switch | 2.5h | VERIFIED_GREEN | ec63659 | 50236698181 | Console geometry, slot editing and simulator controls passed |
 | M6 | Production AlarmKit Engine, Intents & Wake Check | 2.5h | VERIFIED_GREEN | e87eb29 | 50238405979 | AlarmKit API build and ten scheduler tests passed. Device sign-off pending. |
-| M7 | 3 Mechanical Disarm Puzzles, Override & Victory | 2.5h | AWAITING CI | - | - | - |
-| M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | PENDING | - | - | - |
+| M7 | 3 Mechanical Disarm Puzzles, Override & Victory | 2.5h | VERIFIED_GREEN | 14873b6 | 50239937276 | 57 unit tests and console launch passed |
+| M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | AWAITING CI | - | - | - |
 | M9 | DetentWidgetExtension (Live Activity/Widgets/CC) | 1.5h | PENDING | - | - | - |
 | M10 | Telemetry, Share Card, 30s Onboarding & StoreKit 2 | 2.0h | PENDING | - | - | - |
 | M11 | 14-Screen Visual QA, App Store Kit & Final Gate | 1.5h | PENDING | - | - | - |

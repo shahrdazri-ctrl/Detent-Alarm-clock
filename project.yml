@@ -64,6 +64,7 @@ targets:
         CFBundleDisplayName: DETENT
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UIBackgroundModes: [audio, remote-notification]
         NSAlarmKitUsageDescription: "DETENT schedules native iOS alarms that ring reliably through Silent Mode and Focus even when the app is closed."
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 @MainActor struct RootContainerView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var model: ConsoleViewModel?
     @State private var failure: String?
     @Environment(\.scenePhase) private var phase
@@ -54,7 +55,37 @@ import SwiftData
 
     private func instrument(_ model: ConsoleViewModel) -> some View {
         @Bindable var router = model.router
-        return ConsoleView(model: model)
+        let sheet = Binding<AppRouter.Panel?>(get: {
+            switch router.panel {
+            case .settings, .telemetry, .config: return router.panel
+            default: return nil
+            }
+        }, set: { router.panel = $0 })
+        return GeometryReader { geo in
+            ZStack(alignment: .top) {
+                if router.panel == .dock {
+                    NightstandDockView(model: model).transition(.opacity)
+                } else {
+                    ConsoleView(model: model).transition(.opacity)
+                    if router.panel == .windDown {
+                        Color.black.opacity(0.34).ignoresSafeArea().onTapGesture { router.panel = nil }
+                        WindDownDrawerView(model: model)
+                            .transition(reduced ? .opacity : .move(edge: .top))
+                    }
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .animation(reduced ? .easeInOut(duration: 0.16) : .spring(response: 0.36, dampingFraction: 0.84), value: router.panel)
+            .onChange(of: geo.size.width > geo.size.height, initial: true) { _, landscape in
+                if landscape && model.prefs.autoLandscapeDockEnabled && router.panel == nil && !router.showRitual {
+                    router.landscapeDock = true
+                    router.panel = .dock
+                } else if !landscape && router.landscapeDock {
+                    router.landscapeDock = false
+                    if router.panel == .dock { router.panel = nil }
+                }
+            }
+        }
             .onReceive(NotificationCenter.default.publisher(for: .detentDisarm)) { _ in Task { await router.inspect(model) } }
             .onReceive(NotificationCenter.default.publisher(for: .detentToggle)) { _ in model.applyControlChange() }
             .sheet(isPresented: $router.permissionRecovery) {
@@ -68,20 +99,14 @@ import SwiftData
                     }) { Text("OPEN SETTINGS → ALARMS") }
                 }.padding().presentationDetents([.medium])
             }
-            .sheet(item: $router.panel) { panel in
+            .sheet(item: sheet) { panel in
                 Group {
                     switch panel {
                     case .config: AlarmConfigSheet(model: model)
                     case .settings: settings(model)
                     case .telemetry: telemetry(model)
-                    case .dock:
-                        TimelineView(.periodic(from: .now, by: 1)) { time in
-                            Text(time.date, style: .time).font(HardwareType.dock).lineLimit(1).minimumScaleFactor(0.3)
-                                .foregroundStyle(model.palette.lcdPrimaryDigit)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity).background(.black)
-                        }
-                    case .windDown: mix(model)
-                    }
+                    case .dock: NightstandDockView(model: model)
+                    case .windDown: WindDownDrawerView(model: model)
                 }
                 .presentationDragIndicator(.visible)
                 .modifier(PanelMessages(router: router))
@@ -98,6 +123,7 @@ import SwiftData
                     Text(theme.displayName)
                 }
             }
+            Toggle("Automatic landscape dock", isOn: $prefs.autoLandscapeDockEnabled)
             Toggle("24-hour clock", isOn: $prefs.use24HourClock)
             Toggle("Mechanical sound FX", isOn: $prefs.soundFXEnabled)
                 .onChange(of: prefs.soundFXEnabled) { _, value in
@@ -120,31 +146,14 @@ import SwiftData
         }.padding(20)
     }
 
-    private func mix(_ model: ConsoleViewModel) -> some View {
-        @Bindable var prefs = model.prefs
-        return VStack {
-            Text("WIND-DOWN").etched(model.palette)
-            HStack {
-                BrushedMetalFader(palette: model.palette, title: "BROWN", level: $prefs.windDownBrownLevel) { _ in model.click() }
-                BrushedMetalFader(palette: model.palette, title: "RAIN", level: $prefs.windDownRainLevel) { _ in model.click() }
-                BrushedMetalFader(palette: model.palette, title: "FAN", level: $prefs.windDownFanLevel) { _ in model.click() }
-            }.frame(height: 260)
-            Button("PREVIEW · 15S") {
-                Task {
-                    do { try await model.services.audio.startWindDown(duration: 15, brown: Float(prefs.windDownBrownLevel),
-                        rain: Float(prefs.windDownRainLevel), fan: Float(prefs.windDownFanLevel)) }
-                    catch { model.router.issue = error.localizedDescription }
-                }
-            }
-        }.padding().onDisappear { Task { await model.services.audio.stopWindDown() } }
-    }
+
 }
 
 private struct PanelMessages: ViewModifier {
     @Bindable var router: AppRouter
     var root = false
     func body(content: Content) -> some View {
-        let visible = !root || router.panel == nil
+        let visible = !root || router.panel == nil || router.panel == .windDown || router.panel == .dock
         return content
             .alert("DETENT", isPresented: Binding(get: { visible && router.issue != nil },
                 set: { if !$0 { router.issue = nil } })) {

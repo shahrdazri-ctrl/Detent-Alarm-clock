@@ -12,6 +12,7 @@ enum ConfigTab: String, CaseIterable, Identifiable {
         var id: String { rawValue }
     }
     var panel: Panel?
+    var landscapeDock = false
     var tab = ConfigTab.tone
     var upgrade: PaywallTriggerContext?
     var issue: String?
@@ -25,6 +26,8 @@ enum ConfigTab: String, CaseIterable, Identifiable {
         #if DEBUG
         guard model.services.testing else { return }
         let args = model.services.arguments
+        if args.contains(AppConstants.LaunchArgument.forceNightstand) { panel = .dock }
+        if args.contains(AppConstants.LaunchArgument.forceWindDown) { panel = .windDown }
         let prefix = AppConstants.LaunchArgument.forceDisarmPrefix
         if let arg = args.first(where: { $0.hasPrefix(prefix) }) {
             audition = DisarmType(rawValue: String(arg.dropFirst(prefix.count)))
@@ -92,6 +95,7 @@ enum ConfigTab: String, CaseIterable, Identifiable {
             store.recordPendingDisarm(alarmID: ringing.id, requiresAudioHandover: false, firedAt: .now)
         }
         if let payload = store.consumePendingDisarm() {
+            if model.mixer.running { model.mixer.stop() }
             panel = nil
             permissionRecovery = false
             audition = nil

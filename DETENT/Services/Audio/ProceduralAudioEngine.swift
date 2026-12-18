@@ -168,6 +168,18 @@ actor ProceduralAudioEngine {
         return true
     }
 
+    func fadeWindDown() {
+        guard session.mode == .windDown else { return }
+        timer?.cancel()
+        timer = Task { [weak self] in
+            for i in stride(from: 19, through: 0, by: -1) {
+                guard !Task.isCancelled, let self else { return }
+                guard await self.advanceFade(remaining: Double(i) / 20, duration: 5) else { return }
+                do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
+            }
+        }
+    }
+
     func stopWindDown() {
         if session.mode == .windDown { shutdown() }
     }

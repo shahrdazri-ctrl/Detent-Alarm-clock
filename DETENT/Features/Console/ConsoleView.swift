@@ -56,7 +56,13 @@ struct ConsoleMetrics {
         Button { router.panel = .windDown } label: {
             HStack {
                 Capsule().fill(p.cavityShadow).frame(width: 38, height: 4)
-                Text("WIND-DOWN").etched(p)
+                if model.mixer.running {
+                    HardwareLEDIndicator(isLit: true, color: p.accentSecondary)
+                    TimelineView(.periodic(from: .now, by: 1)) { tick in
+                        let seconds = model.mixer.remaining(at: tick.date)
+                        Text(model.mixer.preview ? "LIVE PREVIEW · \(seconds)S" : "WIND-DOWN · \((seconds + 59) / 60)M LEFT").etched(p)
+                    }
+                } else { Text("WIND-DOWN").etched(p) }
                 Capsule().fill(p.cavityShadow).frame(width: 38, height: 4)
             }.frame(maxWidth: .infinity, minHeight: 26).contentShape(Rectangle())
         }.buttonStyle(.plain)

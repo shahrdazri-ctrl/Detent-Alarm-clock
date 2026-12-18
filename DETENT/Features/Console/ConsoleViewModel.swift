@@ -3,6 +3,7 @@ import SwiftData
 
 @MainActor @Observable final class ConsoleViewModel {
     let services: AppDependencies
+    let mixer = WindDownViewModel()
     let prefs: UserPreferencesModel
     var slots: [AlarmModel]
     var active: AlarmModel
