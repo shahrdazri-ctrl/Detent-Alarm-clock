@@ -192,3 +192,28 @@ jobs:
             build/UnitTests.xcresult
             build/UITests.xcresult
           retention-days: 14
+
+      - name: Verify downloaded release artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: detent-ci-results-${{ github.run_number }}
+          path: build/retrieved
+
+      - name: Compare uploaded captures and marketing slides with originals
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          from PIL import Image
+          names = re.findall(r'captureScreen\(named: "([^"]+)"', Path("DETENTUITests/VisualAuditUITests.swift").read_text())
+          raw = [Path("build/visual_audit_pngs", n+".png") for n in names]
+          slides = list(Path("AppStore/Screenshots").glob("Slide_*.png"))
+          assert len(raw) == 14 and len(slides) == 6
+          for source in raw + slides:
+              copy = Path("build/retrieved") / source
+              assert copy.read_bytes() == source.read_bytes(), source
+              with Image.open(copy) as im:
+                  print("Verified downloaded PNG", source.name, im.size, im.mode)
+                  im.verify()
+          PY

@@ -45,3 +45,5 @@
 - Run 50253128745 on da0eb39 resolved StoreKit session access. StoreKitBillingTests.swift:87 queried before asynchronous refund propagation. Recheck verified entitlements within an eight-second deadline.
 
 - Run 50256903045 passed 63 Swift tests, 8 StoreKit tests and 6 UI tests. Composer truncated the digit in 05_console_op1 at line 201. Accept digits and trim the attachment separator. Link AppIntents in the UI test target for metadata extraction.
+
+- Run 50258801977 verified 14 captures and six slides in 9bf49f0. The paywall close button had an invalid activation point during presentation. Present inline with a fixed 44pt close target above the scroll area. Retain the one-second assertion.

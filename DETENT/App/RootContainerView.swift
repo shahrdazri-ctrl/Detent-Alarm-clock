@@ -133,9 +133,9 @@ private struct PanelMessages: ViewModifier {
                 set: { if !$0 { router.issue = nil } })) {
                 Button("Close") { router.issue = nil }
             } message: { Text(router.issue ?? "") }
-            .fullScreenCover(isPresented: Binding(get: { visible && router.upgrade != nil && !router.showRitual },
-                set: { if !$0 { router.upgrade = nil } })) {
-                if let context = router.upgrade {
+            .accessibilityHidden(visible && router.upgrade != nil)
+            .overlay {
+                if visible, !router.showRitual, let context = router.upgrade {
                     PaywallView(palette: model.palette, context: context, billing: model.billing,
                         onDismiss: { router.upgrade = nil }, onUnlocked: {
                             if let theme = model.previewTheme { model.applyTheme(theme) }
