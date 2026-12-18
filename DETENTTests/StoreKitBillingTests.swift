@@ -83,7 +83,12 @@ final class StoreKitBillingTests: XCTestCase {
         for tx in session.allTransactions() {
             try session.refundTransaction(identifier: tx.identifier)
         }
-        await billing.refreshEntitlements()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(8))
+        repeat {
+            await billing.refreshEntitlements()
+            if billing.entitlementState == .free { break }
+            await Task.yield()
+        } while ContinuousClock.now < deadline
         XCTAssertEqual(billing.entitlementState, .free)
     }
 

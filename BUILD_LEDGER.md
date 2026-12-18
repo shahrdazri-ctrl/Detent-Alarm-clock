@@ -41,3 +41,5 @@
 - Run 50250186350 compiled with 86eacf6. StoreKitBillingTests.swift:70 reported notEntitled with signing disabled. Restore local ad hoc simulator signing for the test host.
 
 - Run 50251508255 signed the simulator host but SKTestSession still reported notEntitled. Use scheme-driven xcodebuild test and iOS 26.2 for StoreKit compatibility.
+
+- Run 50253128745 on da0eb39 resolved StoreKit session access. StoreKitBillingTests.swift:87 queried before asynchronous refund propagation. Recheck verified entitlements within an eight-second deadline.
