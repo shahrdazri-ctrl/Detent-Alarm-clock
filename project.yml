@@ -1,0 +1,171 @@
+name: DETENT
+options:
+  bundleIdPrefix: com.detentapp
+  deploymentTarget:
+    iOS: "26.1"
+  xcodeVersion: "26.1"
+  defaultConfig: Debug
+  groupSortPosition: top
+  createIntermediateGroups: true
+  fileTypes:
+    storekit:
+      buildPhase: none
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    APP_BUNDLE_ID_PREFIX: "com.detentapp"
+    APP_GROUP_ID: "group.com.detentapp.detent"
+    ICLOUD_CONTAINER_ID: "iCloud.com.detentapp.detent"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    DEAD_CODE_STRIPPING: "YES"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: "YES"
+
+targets:
+  DETENT:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.1"
+    sources:
+      - path: Shared
+      - path: DETENT
+        excludes:
+          - "**/*.md"
+      - path: Config/Detent.storekit
+        buildPhase: none
+    info:
+      path: Config/Info-App.plist
+      properties:
+        CFBundleDisplayName: DETENT
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSAlarmKitUsageDescription: "DETENT schedules native iOS alarms that ring reliably through Silent Mode and Focus even when the app is closed."
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen:
+          UIColorName: "LaunchBackground"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+            CFBundleURLSchemes:
+              - detent
+        CFBundleIcons:
+          CFBundlePrimaryIcon:
+            CFBundleIconName: "AppIcon"
+          CFBundleAlternateIcons:
+            AppIconGraphite:
+              CFBundleIconName: "AppIconGraphite"
+              UIPrerenderedIcon: true
+            AppIconAmber:
+              CFBundleIconName: "AppIconAmber"
+              UIPrerenderedIcon: true
+            AppIconOP1:
+              CFBundleIconName: "AppIconOP1"
+              UIPrerenderedIcon: true
+    entitlements:
+      path: Config/DETENT.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - "$(APP_GROUP_ID)"
+        com.apple.developer.icloud-services:
+          - CloudKit
+        com.apple.developer.icloud-container-identifiers:
+          - "$(ICLOUD_CONTAINER_ID)"
+    dependencies:
+      - target: DetentWidgetExtension
+        embed: true
+        codeSign: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID_PREFIX).detent"
+        INFOPLIST_FILE: Config/Info-App.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconGraphite AppIconAmber AppIconOP1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+    scheme:
+      testTargets:
+        - name: DETENTTests
+          parallelizable: false
+        - name: DETENTUITests
+          parallelizable: false
+      storeKitConfiguration: Config/Detent.storekit
+      gatherCoverageData: true
+
+  DetentWidgetExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.1"
+    sources:
+      - path: Shared
+      - path: DetentWidgetExtension
+    info:
+      path: Config/Info-Widget.plist
+      properties:
+        CFBundleDisplayName: "DETENT Widgets"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Config/DetentWidgetExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - "$(APP_GROUP_ID)"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID_PREFIX).detent.widgets"
+        INFOPLIST_FILE: Config/Info-Widget.plist
+        SKIP_INSTALL: "YES"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+
+  DETENTTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.1"
+    sources:
+      - path: DETENTTests
+      - path: Config/Detent.storekit
+        buildPhase: resources
+    dependencies:
+      - target: DETENT
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID_PREFIX).detent.tests"
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DETENT.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DETENT"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  DETENTUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.1"
+    sources:
+      - path: DETENTUITests
+    dependencies:
+      - target: DETENT
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(APP_BUNDLE_ID_PREFIX).detent.uitests"
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: DETENT
