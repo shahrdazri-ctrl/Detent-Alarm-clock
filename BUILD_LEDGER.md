@@ -7,7 +7,7 @@
 ## Milestone Tracker
 | ID | Milestone | Budget | Status | Commit SHA | GitHub Actions Run | Notes / SDK Findings |
 | :-: | :--- | :---: | :---: | :---: | :---: | :--- |
-| M0 | Repo, XcodeGen, StoreKit & CI Bootstrap | 1.5h | AWAITING CI | 8a74de3 | - | Local audit, YAML and StoreKit JSON passed. Awaiting simulator results. |
+| M0 | Repo, XcodeGen, StoreKit & CI Bootstrap | 1.5h | VERIFIED_GREEN | 853ffc3 | [50226273831](https://github.com/shahrdazri-ctrl/Detent-Alarm-clock/actions/runs/50226273831) | Audit, build, unit and launch tests passed |
 | M1 | Shared Constants, Models, SwiftData & Schedule Math | 2.0h | PENDING | - | - | - |
 | M2 | Autonomous DSP 6 Chimes + 4x 1024px App Icons | 2.0h | PENDING | - | - | - |
 | M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | PENDING | - | - | - |
@@ -21,7 +21,7 @@
 | M11 | 14-Screen Visual QA, App Store Kit & Final Gate | 1.5h | PENDING | - | - | - |
 
 ## Verified Xcode 26 SDK Notes (Appended Live From CI Logs)
-- (Record exact Xcode version, Simulator UDID model, and any minor SDK API notes here.)
+- M0 Xcode 26.6 (17F113), iPhone 17 Pro 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F.
 
 ## CI Repair Log
-- (Log every failed CI run ID, exact file:line error, root cause, and fix commit SHA.)
+- Run 50226033412 superseded. Run 50226098724 failed in ios-ci.yml during pip upgrade (externally-managed-environment). Fixed with isolated venv in 853ffc3.
