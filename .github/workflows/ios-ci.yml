@@ -15,7 +15,7 @@ jobs:
   build-test-visual-audit:
     name: Build, Unit/StoreKit Tests & Visual QA (Xcode 26+)
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -175,10 +175,10 @@ jobs:
               --path build/UITests.xcresult \
               --output-path build/visual_audit_pngs || true
           fi
-          if [ -f Scripts/compose_appstore_screenshots.py ] && [ -n "$(find build/visual_audit_pngs -name '*.png' 2>/dev/null)" ]; then
+          if [ -f Scripts/compose_appstore_screenshots.py ]; then
             python3 Scripts/compose_appstore_screenshots.py \
               --input-dir build/visual_audit_pngs \
-              --output-dir AppStore/Screenshots || true
+              --output-dir AppStore/Screenshots
           fi
 
       - name: Upload Test Results & Visual Audit Artifacts

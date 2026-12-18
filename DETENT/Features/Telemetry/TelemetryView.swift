@@ -30,6 +30,7 @@ struct TelemetryView: View {
                     }
                     Text("LAST 90 DAYS").etched(p)
                     DotMatrixCalendarCanvas(palette: p, cells: s.ninetyDayGrid, detail: data.detail)
+                        .accessibilityIdentifier("telemetry_grid")
                     ForEach(data.logs.prefix(7), id: \.id) { log in
                         Text(data.row(log)).font(HardwareType.label).lineLimit(1).minimumScaleFactor(0.65)
                     }
