@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 384" width="1440" height="384" role="img" aria-labelledby="title">
+  <title id="title">DETENT — A tactile alarm clock for iPhone</title>
+  <defs>
+    <clipPath id="bezel"><rect width="1440" height="384" rx="36"/></clipPath>
+    <radialGradient id="dawn" gradientUnits="userSpaceOnUse" cx="1078" cy="219" r="538">
+      <stop stop-color="#ff923d"/><stop offset=".22" stop-color="#d1460e"/>
+      <stop offset=".46" stop-color="#662516"/><stop offset=".76" stop-color="#261916"/><stop offset="1" stop-color="#101113"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff7c0"/><stop offset=".52" stop-color="#ffb944"/><stop offset="1" stop-color="#ff5c0a"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#401c13"/><stop offset="1" stop-color="#101113"/>
+    </linearGradient>
+    <linearGradient id="fade"><stop stop-color="#101113"/><stop offset=".543" stop-color="#101113" stop-opacity="1"/><stop offset=".7" stop-color="#101113" stop-opacity="0"/></linearGradient>
+    <pattern id="scan" patternUnits="userSpaceOnUse" width="4" height="4"><path d="M0 0H4" stroke="#0e0e0e" opacity=".19"/></pattern>
+    <g id="marks" stroke="#ffd2a2" stroke-width="2">
+      <path d="M0 -193v19" stroke-width="4"/>
+      <path d="M0 -193v8" transform="rotate(3)"/><path d="M0 -193v8" transform="rotate(6)"/>
+      <path d="M0 -193v8" transform="rotate(9)"/><path d="M0 -193v8" transform="rotate(12)"/>
+    </g>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #glints { animation: tide 4.8s ease-in-out infinite alternate }
+        @keyframes tide { from { opacity:.55; transform:translateX(-5px) } to { opacity:1; transform:translateX(6px) } }
+      }
+    </style>
+  </defs>
+  <g clip-path="url(#bezel)">
+    <path fill="url(#dawn)" d="M0 0H1440V384H0z"/>
+    <g fill="#ffe2bf">
+      <circle cx="801" cy="79" r="2"/><circle cx="935" cy="45" r="1.4"/><circle cx="1315" cy="103" r="2.5"/>
+      <circle cx="1256" cy="47" r="1.5"/><circle cx="145" cy="216" r="2"/><circle cx="1361" cy="69" r="1.6"/>
+      <circle cx="974" cy="122" r="1.5"/><circle cx="1235" cy="140" r="1"/><circle cx="823" cy="131" r="1"/>
+    </g>
+    <g transform="translate(1078 222)" opacity=".64">
+      <use xlink:href="#marks" transform="rotate(-75)"/><use xlink:href="#marks" transform="rotate(-60)"/>
+      <use xlink:href="#marks" transform="rotate(-45)"/><use xlink:href="#marks" transform="rotate(-30)"/>
+      <use xlink:href="#marks" transform="rotate(-15)"/><use xlink:href="#marks"/>
+      <use xlink:href="#marks" transform="rotate(15)"/><use xlink:href="#marks" transform="rotate(30)"/>
+      <use xlink:href="#marks" transform="rotate(45)"/><use xlink:href="#marks" transform="rotate(60)"/>
+      <path d="M0 -193v19" transform="rotate(75)" stroke="#ffd2a2" stroke-width="4"/>
+    </g>
+    <circle cx="1078" cy="198" r="111" fill="url(#sun)"/>
+    <g stroke="#ff7437" stroke-width="1.2">
+      <path fill="#7a2b10" d="M600 144L780 119 842 173 864 166 971 208 992 201 1065 234 1123 200 1156 208 1190 178 1244 158 1280 179 1362 111 1442 143V310H600Z"/>
+      <path fill="#3a1910" d="M593 168L764 184 821 146 902 196 924 191 964 221 1004 224 1046 253 1103 240 1141 241 1221 200 1266 202 1306 178 1368 189 1444 151V300H600Z"/>
+      <path fill="#131315" d="M576 116L798 188 832 211 858 206 931 232 977 238 1031 266 1056 270 1108 268 1179 247 1205 247 1281 215 1302 222 1386 173 1441 166V294H576Z"/>
+    </g>
+    <path d="M590 270H1440V390H590z" fill="url(#lake)"/>
+    <path d="M590 270H1440" stroke="#f77826" stroke-width="2"/>
+    <g fill="none" stroke-linecap="round">
+      <path stroke="#eb5320" stroke-width="2" d="M790 279h68m61 0h219m50 1h130m-352 6h165m-96 9h109m-157 12h57m23 24h31m-62 6h38m28-18h33m-72 35h42m-35 15h12"/>
+      <path id="glints" stroke="#ffc465" stroke-width="3" d="M1023 275h115m-127 5h43m20 3h42m-86 8h116m-122 8h57m30 0h20m-79 6h60m-95 6h52m29 6h19m-76 5h41m-23 11h44m-71 12h16m28 6h12"/>
+    </g>
+    <path fill="url(#fade)" d="M0 0H1440V384H0z"/>
+    <path fill="url(#scan)" d="M0 0H1440V384H0z"/>
+    <g transform="translate(82 116)">
+      <g stroke="#ff5b13" stroke-width="17" stroke-linecap="round" transform="rotate(18 51 50)">
+        <path d="M10 27V73M37 8V92M64 8V92M91 27V73"/>
+      </g>
+      <g transform="translate(141 0)" fill="#f7f5ef" fill-rule="evenodd">
+        <path d="M0 0H41C110 0 110 100 41 100H0ZM27 23V77H39C72 77 72 23 39 23Z"/>
+        <path id="e" d="M102 0H178V22H129V39H173V60H129V78H178V100H102Z"/>
+        <path id="t" d="M186 0H272V24H243V100H215V24H186Z"/>
+        <use xlink:href="#e" x="180"/>
+        <path d="M370 0H396L432 55V0H458V100H432L396 45V100H370Z"/>
+        <use xlink:href="#t" x="282"/>
+      </g>
+      <text x="4" y="164" fill="#edeae5" font-size="36" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" letter-spacing=".6">A tactile alarm clock for iPhone</text>
+    </g>
+  </g>
+</svg>
