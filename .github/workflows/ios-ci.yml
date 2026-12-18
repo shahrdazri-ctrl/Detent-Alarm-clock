@@ -125,7 +125,7 @@ jobs:
             --batteryState charged \
             --batteryLevel 100 || true
 
-      - name: Build All Targets (Strict Swift 6 Concurrency, Unsigned Simulator)
+      - name: Build All Targets (Strict Swift 6 Concurrency, Local Simulator Signing)
         run: |
           set -euo pipefail
           xcodebuild build-for-testing \
@@ -133,9 +133,9 @@ jobs:
             -scheme DETENT \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=YES \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_IDENTITY="-" \
             DEVELOPMENT_TEAM="" \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
 
@@ -150,7 +150,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             -only-testing:DETENTTests \
             -resultBundlePath build/UnitTests.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=YES
 
       - name: Run UI & Visual Audit Screenshot Tests (DETENTUITests)
         run: |
@@ -163,7 +163,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             -only-testing:DETENTUITests \
             -resultBundlePath build/UITests.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=YES
 
       - name: Extract Visual Audit Screenshots & Compose App Store Slides
         if: always()

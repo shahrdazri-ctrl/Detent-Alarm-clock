@@ -37,3 +37,5 @@
 - Run 50248028349 confirmed a77ac8c still hit SKTestTransaction.h:34. Exclude deprecation diagnostics only from the test Clang importer, not Swift source.
 
 - Run 50249315850 confirmed SDK import fixed in 375f9b4. StoreKitBillingTests.swift:91 used removed failTransactionsEnabled. Replace with setSimulatedError for purchase.
+
+- Run 50250186350 compiled with 86eacf6. StoreKitBillingTests.swift:70 reported notEntitled with signing disabled. Restore local ad hoc simulator signing for the test host.
