@@ -10,8 +10,8 @@
 | M0 | Repo, XcodeGen, StoreKit & CI Bootstrap | 1.5h | VERIFIED_GREEN | 853ffc3 | [50226273831](https://github.com/shahrdazri-ctrl/Detent-Alarm-clock/actions/runs/50226273831) | Audit, build, unit and launch tests passed |
 | M1 | Shared Constants, Models, SwiftData & Schedule Math | 2.0h | VERIFIED_GREEN | 0fed594 | 50227665883 | Swift 6 build, 23 unit tests and launch passed |
 | M2 | Autonomous DSP 6 Chimes + 4x 1024px App Icons | 2.0h | VERIFIED_GREEN | 10d5b10 | 50229615426 | Six CAFs verified by afinfo and bundle tests, four icons compiled |
-| M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | AWAITING CI | - | - | - |
-| M4 | Custom CoreHaptics & Real-Time AVAudioEngine | 2.0h | PENDING | - | - | - |
+| M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | VERIFIED_GREEN | 47caef1 | 50231567888 | Design system build, rotary math and simulator launch passed |
+| M4 | Custom CoreHaptics & Real-Time AVAudioEngine | 2.0h | AWAITING CI | - | - | - |
 | M5 | Main Hardware Console, Rotary Wheel & Arm Switch | 2.5h | PENDING | - | - | - |
 | M6 | Production AlarmKit Engine, Intents & Wake Check | 2.5h | PENDING | - | - | - |
 | M7 | 3 Mechanical Disarm Puzzles, Override & Victory | 2.5h | PENDING | - | - | - |
