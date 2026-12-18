@@ -13,7 +13,7 @@
 | M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | VERIFIED_GREEN | 47caef1 | 50231567888 | Design system build, rotary math and simulator launch passed |
 | M4 | Custom CoreHaptics & Real-Time AVAudioEngine | 2.0h | VERIFIED_GREEN | 7ec315a | 50233459495 | Audio buffer, DSP, haptic construction and simulator launch passed |
 | M5 | Main Hardware Console, Rotary Wheel & Arm Switch | 2.5h | VERIFIED_GREEN | ec63659 | 50236698181 | Console geometry, slot editing and simulator controls passed |
-| M6 | Production AlarmKit Engine, Intents & Wake Check | 2.5h | AWAITING CI | - | - | - |
+| M6 | Production AlarmKit Engine, Intents & Wake Check | 2.5h | VERIFIED_GREEN | e87eb29 | 50238405979 | AlarmKit API build and ten scheduler tests passed. Device sign-off pending. |
 | M7 | 3 Mechanical Disarm Puzzles, Override & Victory | 2.5h | PENDING | - | - | - |
 | M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | PENDING | - | - | - |
 | M9 | DetentWidgetExtension (Live Activity/Widgets/CC) | 1.5h | PENDING | - | - | - |
@@ -28,4 +28,4 @@
 
 - M2 local preflight corrected scalar math.exp on the brass envelope array and excluded binary files from source grep. All ten asset blob hashes verified before commit.
 
-- M5 run 50235443597 failed at ConsoleView.swift:104. Swift inferred a throwing gesture callback from the haptic pattern expression. Moved dispatch to a nonthrowing view model method.
+- M5 run 50235443597 failed at ConsoleView.swift:104. Swift inferred a throwing gesture callback from the haptic pattern expression. Moved dispatch to a nonthrowing view model method in ec63659.
