@@ -16,6 +16,28 @@ enum ConfigTab: String, CaseIterable, Identifiable {
     var upgrade: PaywallTriggerContext?
     var issue: String?
     var audition: DisarmType?
+    var victory: Victory?
+    var snoozes: [UUID: Int] = [:]
+    private var counting = Set<UUID>()
+    var showRitual: Bool { pending != nil || wake != nil || audition != nil || victory != nil }
+
+    func launchPreview(_ model: ConsoleViewModel) {
+        #if DEBUG
+        guard model.services.testing else { return }
+        let args = model.services.arguments
+        let prefix = AppConstants.LaunchArgument.forceDisarmPrefix
+        if let arg = args.first(where: { $0.hasPrefix(prefix) }) {
+            audition = DisarmType(rawValue: String(arg.dropFirst(prefix.count)))
+        } else if args.contains(AppConstants.LaunchArgument.forceVictory) {
+            let entry = WakeLogEntry()
+            entry.disarmDurationSeconds = 9.4
+            victory = Victory(entry: entry, practice: false)
+        } else if args.contains(AppConstants.LaunchArgument.forceWakeCheck) {
+            model.services.store.recordPendingWakeCheck(alarmID: model.active.id, deadline: Date().addingTimeInterval(90))
+        }
+        #endif
+    }
+
     var pending: PendingDisarmPayload?
     var wake: PendingWakeCheck?
     var permissionRecovery = false
@@ -61,11 +83,19 @@ enum ConfigTab: String, CaseIterable, Identifiable {
     func inspect(_ model: ConsoleViewModel) async {
         let store = model.services.store
         let alarms = try? await model.services.scheduler.activeSystemAlarms()
+        if let alarms {
+            let current = Set(alarms.filter { $0.state == .countdown || $0.state == .paused }.map(\.id))
+            for id in current.subtracting(counting) { snoozes[id, default: 0] += 1 }
+            counting = current
+        }
         if store.consumePendingDisarm() == nil, let ringing = alarms?.first(where: { $0.state == .alerting }) {
             store.recordPendingDisarm(alarmID: ringing.id, requiresAudioHandover: false, firedAt: .now)
         }
         if let payload = store.consumePendingDisarm() {
             panel = nil
+            permissionRecovery = false
+            audition = nil
+            victory = nil
             pending = payload
             wake = nil
             return

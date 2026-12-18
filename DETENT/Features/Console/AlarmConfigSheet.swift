@@ -132,7 +132,7 @@ import SwiftUI
                     }) { Text(difficulty.displayName) }
                 }
             }
-            IndustrialKeycapButton(palette: p, action: { model.router.audition = selected }) { Text("TEST THIS RITUAL") }
+            IndustrialKeycapButton(palette: p, action: { model.router.panel = nil; model.router.audition = selected }) { Text("TEST THIS RITUAL") }
             if selected.isPro && !model.isPro {
                 Button("UNLOCK PRO RITUALS") { model.router.upgrade = .proDisarm }
             }

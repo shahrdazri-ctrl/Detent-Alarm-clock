@@ -12,6 +12,20 @@ import SwiftData
                 instrument(model)
                     .preferredColorScheme(model.palette.preferredColorScheme)
                     .modelContainer(model.services.container)
+                    .fullScreenCover(isPresented: Binding(get: { model.router.showRitual },
+                        set: { if !$0 && model.router.pending == nil { model.router.audition = nil } })) {
+                        Group {
+                            if let payload = model.router.pending {
+                                ActiveDisarmContainerView(model: model, payload: payload, practice: nil).id(payload.alarmID)
+                            } else if let check = model.router.wake {
+                                WakeCheckOverlayView(model: model, check: check)
+                            } else if let practice = model.router.audition {
+                                ActiveDisarmContainerView(model: model, payload: nil, practice: practice)
+                            } else if let victory = model.router.victory {
+                                MorningVictoryView(model: model, victory: victory)
+                            }
+                        }.interactiveDismissDisabled()
+                    }
                     .onOpenURL(perform: model.router.open)
                     .task {
                         await model.services.audio.setSoundFXEnabled(model.prefs.soundFXEnabled)
@@ -30,7 +44,11 @@ import SwiftData
     }
 
     private func load() {
-        do { model = try ConsoleViewModel(AppDependencies()) }
+        do {
+            let loaded = try ConsoleViewModel(AppDependencies())
+            loaded.router.launchPreview(loaded)
+            model = loaded
+        }
         catch { failure = error.localizedDescription }
     }
 
@@ -136,9 +154,5 @@ private struct PanelMessages: ViewModifier {
                 get: { visible && router.upgrade != nil }, set: { if !$0 { router.upgrade = nil } })) {
                 Button("Continue Free") { router.upgrade = nil }
             } message: { Text(router.upgrade?.subheadline ?? "") }
-            .alert(router.audition?.displayName ?? "DISARM", isPresented: Binding(
-                get: { visible && router.audition != nil }, set: { if !$0 { router.audition = nil } })) {
-                Button("Close") { router.audition = nil }
-            } message: { Text(router.audition?.summaryCopy ?? "") }
     }
 }
