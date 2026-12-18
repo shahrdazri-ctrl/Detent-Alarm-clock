@@ -16,7 +16,7 @@
 | M6 | Production AlarmKit Engine, Intents & Wake Check | 2.5h | VERIFIED_GREEN | e87eb29 | 50238405979 | AlarmKit API build and ten scheduler tests passed. Device sign-off pending. |
 | M7 | 3 Mechanical Disarm Puzzles, Override & Victory | 2.5h | VERIFIED_GREEN | 14873b6 | 50239937276 | 57 unit tests and console launch passed |
 | M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | VERIFIED_GREEN | 7b23785 | 50243221712 | Dock and mixer build passed |
-| M9 | DetentWidgetExtension (Live Activity/Widgets/CC) | 1.5h | AWAITING CI | - | - | - |
+| M9 | DetentWidgetExtension (Live Activity/Widgets/CC) | 1.5h | VERIFIED_GREEN | eaa3085 | 50244926221 | App and embedded extension compiled and linked. Simulator tests passed. |
 | M10 | Telemetry, Share Card, 30s Onboarding & StoreKit 2 | 2.0h | PENDING | - | - | - |
 | M11 | 14-Screen Visual QA, App Store Kit & Final Gate | 1.5h | PENDING | - | - | - |
 
