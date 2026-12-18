@@ -31,3 +31,5 @@
 - M5 run 50235443597 failed at ConsoleView.swift:104. Swift inferred a throwing gesture callback from the haptic pattern expression. Moved dispatch to a nonthrowing view model method in ec63659.
 
 - M8 run 50242247689 failed at RootContainerView.swift:117. Restored the missing closing brace after separating the mixer and dock from sheet routing in 7b23785.
+
+- M10 run 50247014437 failed in Apple StoreKitTest SKTestTransaction.h:34 importing deprecated SKPaymentTransactionState. Use implicit Clang module import for DETENTTests only, retaining Swift warnings as errors.
