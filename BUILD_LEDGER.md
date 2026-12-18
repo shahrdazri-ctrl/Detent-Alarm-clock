@@ -43,3 +43,5 @@
 - Run 50251508255 signed the simulator host but SKTestSession still reported notEntitled. Use scheme-driven xcodebuild test and iOS 26.2 for StoreKit compatibility.
 
 - Run 50253128745 on da0eb39 resolved StoreKit session access. StoreKitBillingTests.swift:87 queried before asynchronous refund propagation. Recheck verified entitlements within an eight-second deadline.
+
+- Run 50256903045 passed 63 Swift tests, 8 StoreKit tests and 6 UI tests. Composer truncated the digit in 05_console_op1 at line 201. Accept digits and trim the attachment separator. Link AppIntents in the UI test target for metadata extraction.

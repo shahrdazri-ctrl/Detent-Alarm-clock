@@ -186,6 +186,7 @@ targets:
     sources:
       - path: DETENTUITests
     dependencies:
+      - sdk: AppIntents.framework
       - target: DETENT
     settings:
       base:

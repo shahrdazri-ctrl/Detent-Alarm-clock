@@ -198,10 +198,10 @@ def main() -> None:
             for item in obj: normalize(item)
         elif isinstance(obj, dict):
             if "exportedFileName" in obj:
-                match = re.search(r"(\d\d_[a-z_]+)", obj.get("suggestedHumanReadableName", "") or obj.get("name", ""))
+                match = re.search(r"(\d\d_[a-z0-9_]+)", obj.get("suggestedHumanReadableName", "") or obj.get("name", ""))
                 if match:
                     src = root / obj["exportedFileName"]
-                    dest = root / (match[1] + ".png")
+                    dest = root / (match[1].rstrip("_") + ".png")
                     if src != dest: shutil.copyfile(src, dest)
             for item in obj.values(): normalize(item)
     if manifest.exists(): normalize(json.loads(manifest.read_text()))
