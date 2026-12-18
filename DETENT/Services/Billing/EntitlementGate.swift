@@ -6,6 +6,6 @@
     func allows(_ tone: AlarmTone) -> Bool { isPro || !tone.isPro }
     func allows(_ type: DisarmType) -> Bool { isPro || !type.isPro }
     func banner(streak: Int, dismissed: Bool) -> Bool {
-        !isPro && !dismissed && streak == AppConstants.dayThreeUpgradeBannerStreak
+        !isPro && !dismissed && streak >= AppConstants.dayThreeUpgradeBannerStreak
     }
 }

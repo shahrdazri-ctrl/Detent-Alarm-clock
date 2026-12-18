@@ -18,7 +18,7 @@
 | M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | VERIFIED_GREEN | 7b23785 | 50243221712 | Dock and mixer build passed |
 | M9 | DetentWidgetExtension (Live Activity/Widgets/CC) | 1.5h | VERIFIED_GREEN | eaa3085 | 50244926221 | App and embedded extension compiled and linked. Simulator tests passed. |
 | M10 | Telemetry, Share Card, 30s Onboarding & StoreKit 2 | 2.0h | VERIFIED_GREEN | 4f9c677 | 50254692284 | 63 Swift tests, 8 real SKTestSession tests, console UI passed |
-| M11 | 14-Screen Visual QA, App Store Kit & Final Gate | 1.5h | AWAITING CI | - | - | - |
+| M11 | 14-Screen Visual QA, App Store Kit & Final Gate | 1.5h | VERIFIED_GREEN | ed26889 | 50266376289 | 77 tests and 20 downloaded PNGs verified. Landscape check strengthened in follow-up. |
 
 ## Verified Xcode 26 SDK Notes (Appended Live From CI Logs)
 - M0 Xcode 26.6 (17F113), iPhone 17 Pro 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F.
@@ -49,3 +49,9 @@
 - Run 50258801977 verified 14 captures and six slides in 9bf49f0. The paywall close button had an invalid activation point during presentation. Present inline with a fixed 44pt close target above the scroll area. Retain the one-second assertion.
 
 - Run 50261356290 attempt 1 timed out in queue. Attempt 2 passed all tests in e9b3a0c8 but the downloaded path for 01_onboarding_dial.png was missing. Normalize against canonical test names and resolve archive paths by unique basename.
+
+## Release verification
+
+Run 50266376289 passed all automated tests with Xcode 26.6. The archive round trip verified 14 captures and six 1320×2868 RGB slides. The first dock capture was portrait, so the follow-up requires a landscape app frame and landscape PNG.
+
+The app uses local simulator signing for CI. The StoreKitTest Objective-C importer excludes SDK deprecation diagnostics. Swift warnings remain errors. Physical device behavior and production service configuration require the checks in Docs/RELEASE_CHECKLIST.md.

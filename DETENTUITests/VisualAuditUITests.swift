@@ -16,6 +16,14 @@ final class VisualAuditUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITEST_MODE"] + arguments
         app.launch()
+        if orientation == .landscapeLeft {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            let deadline = Date().addingTimeInterval(10)
+            while app.frame.width < app.frame.height && Date() < deadline {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            }
+            XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        }
 
         if let expectedIdentifier {
             let target = app.descendants(matching: .any)[expectedIdentifier]
@@ -27,7 +35,7 @@ final class VisualAuditUITests: XCTestCase {
         // Brief settle allowing spring & Metal initial render frame
         Thread.sleep(forTimeInterval: 0.45)
 
-        let screenshot = XCUIScreen.main.screenshot()
+        let screenshot = orientation == .landscapeLeft ? app.screenshot() : XCUIScreen.main.screenshot()
         guard let png = screenshot.image.pngData() else { XCTFail("PNG encoding failed"); return }
         let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
         attachment.name = name + ".png"

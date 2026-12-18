@@ -45,7 +45,7 @@ struct ConsoleMetrics {
                     ProPreviewBanner(theme: theme, unlock: { router.upgrade = .proTheme(theme) },
                                      reset: { model.previewTheme = nil })
                 } else if !model.isPro && !model.prefs.hasDismissedDayThreeBanner &&
-                            model.streaks.currentStreak == AppConstants.dayThreeUpgradeBannerStreak {
+                            model.streaks.currentStreak >= AppConstants.dayThreeUpgradeBannerStreak {
                     DayThreeStreakBanner(model: model)
                 }
             }

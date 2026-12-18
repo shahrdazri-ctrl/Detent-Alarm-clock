@@ -213,6 +213,7 @@ def main() -> None:
         if not raw: raise RuntimeError(f"Missing {token}: {list(root.iterdir())}")
         with Image.open(raw) as image:
             assert image.format == "PNG"
+            if token == "10_nightstand_dock": assert image.width > image.height, image.size
             image.verify()
         print("Verified attachment", token)
     composed = 0
