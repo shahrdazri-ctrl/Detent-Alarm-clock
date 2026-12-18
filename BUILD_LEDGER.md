@@ -9,7 +9,7 @@
 | :-: | :--- | :---: | :---: | :---: | :---: | :--- |
 | M0 | Repo, XcodeGen, StoreKit & CI Bootstrap | 1.5h | VERIFIED_GREEN | 853ffc3 | [50226273831](https://github.com/shahrdazri-ctrl/Detent-Alarm-clock/actions/runs/50226273831) | Audit, build, unit and launch tests passed |
 | M1 | Shared Constants, Models, SwiftData & Schedule Math | 2.0h | VERIFIED_GREEN | 0fed594 | 50227665883 | Swift 6 build, 23 unit tests and launch passed |
-| M2 | Autonomous DSP 6 Chimes + 4x 1024px App Icons | 2.0h | AWAITING CI | - | - | - |
+| M2 | Autonomous DSP 6 Chimes + 4x 1024px App Icons | 2.0h | VERIFIED_GREEN | 10d5b10 | 50229615426 | Six CAFs verified by afinfo and bundle tests, four icons compiled |
 | M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | PENDING | - | - | - |
 | M4 | Custom CoreHaptics & Real-Time AVAudioEngine | 2.0h | PENDING | - | - | - |
 | M5 | Main Hardware Console, Rotary Wheel & Arm Switch | 2.5h | PENDING | - | - | - |
@@ -25,3 +25,5 @@
 
 ## CI Repair Log
 - Run 50226033412 superseded. Run 50226098724 failed in ios-ci.yml during pip upgrade (externally-managed-environment). Fixed with isolated venv in 853ffc3.
+
+- M2 local preflight corrected scalar math.exp on the brass envelope array and excluded binary files from source grep. All ten asset blob hashes verified before commit.
