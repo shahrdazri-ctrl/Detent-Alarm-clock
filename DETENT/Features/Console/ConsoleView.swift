@@ -101,9 +101,7 @@ struct ConsoleMetrics {
                 onToggleFineMode: { model.fine.toggle(); model.click() }, onStepDelta: model.step)
                 .accessibilityValue(String(format: "%02d:%02d", model.active.hour, model.active.minute))
             HardwareRockerSwitch(palette: p, isArmed: model.active.isEnabled,
-                onResistanceDrag: { progress in
-                    model.services.tactile.play(try HapticEventLibrary.armSwitchResistance(progress: progress))
-                }, onToggleArmed: model.setArmed)
+                onResistanceDrag: model.resistance, onToggleArmed: model.setArmed)
         }
     }
 

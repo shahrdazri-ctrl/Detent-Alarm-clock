@@ -87,6 +87,10 @@ import SwiftData
         Task { await services.audio.play(.rotaryFineTick) }
     }
 
+    func resistance(_ progress: Float) {
+        services.tactile.play(try HapticEventLibrary.armSwitchResistance(progress: progress))
+    }
+
     func setArmed(_ armed: Bool) {
         guard services.testing || !armed else {
             router.issue = "Alarm scheduling is unavailable. This alarm is off."

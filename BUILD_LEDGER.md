@@ -27,3 +27,5 @@
 - Run 50226033412 superseded. Run 50226098724 failed in ios-ci.yml during pip upgrade (externally-managed-environment). Fixed with isolated venv in 853ffc3.
 
 - M2 local preflight corrected scalar math.exp on the brass envelope array and excluded binary files from source grep. All ten asset blob hashes verified before commit.
+
+- M5 run 50235443597 failed at ConsoleView.swift:104. Swift inferred a throwing gesture callback from the haptic pattern expression. Moved dispatch to a nonthrowing view model method.
