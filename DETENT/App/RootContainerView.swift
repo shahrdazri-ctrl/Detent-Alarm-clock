@@ -18,8 +18,8 @@ import SwiftData
                         await model.services.audio.prepare()
                     }
                     .onChange(of: phase, initial: true) { _, state in
-                        if state == .active { model.services.tactile.prepareIfNeeded() }
-                        else { model.save() }
+                        if state == .active { model.services.tactile.prepareIfNeeded(); model.router.observe(model) }
+                        else { model.router.suspend(); model.save() }
                     }
             } else if let failure {
                 ContentUnavailableView {
@@ -37,6 +37,19 @@ import SwiftData
     private func instrument(_ model: ConsoleViewModel) -> some View {
         @Bindable var router = model.router
         return ConsoleView(model: model)
+            .onReceive(NotificationCenter.default.publisher(for: .detentDisarm)) { _ in Task { await router.inspect(model) } }
+            .onReceive(NotificationCenter.default.publisher(for: .detentToggle)) { _ in model.applyControlChange() }
+            .sheet(isPresented: $router.permissionRecovery) {
+                VStack(spacing: 18) {
+                    HardwareLEDIndicator(isLit: true, color: model.palette.dangerRed)
+                    Text("ALARM ACCESS").etched(model.palette)
+                    Text("Allow DETENT to ring through Silent Mode and Focus, even when the app is closed.")
+                    IndustrialKeycapButton(palette: model.palette, selected: true, action: {
+                        router.permissionRecovery = false
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }) { Text("OPEN SETTINGS → ALARMS") }
+                }.padding().presentationDetents([.medium])
+            }
             .sheet(item: $router.panel) { panel in
                 Group {
                     switch panel {

@@ -7,6 +7,9 @@ import SwiftData
     var slots: [AlarmModel]
     var active: AlarmModel
     var fine = false
+    var arming = false
+    private var syncing = false
+    private var dirty = false
     var previewTheme: HardwareTheme?
     var isPro: Bool
     var history: [WakeLogSnapshot]
@@ -45,7 +48,7 @@ import SwiftData
 
     func save() {
         persistTask?.cancel()
-        do { try context.save() }
+        do { try context.save(); synchronize() }
         catch { router.issue = error.localizedDescription }
     }
 
@@ -92,11 +95,31 @@ import SwiftData
     }
 
     func setArmed(_ armed: Bool) {
-        guard services.testing || !armed else {
-            router.issue = "Alarm scheduling is unavailable. This alarm is off."
-            return
+        let target = active
+        guard !arming else { return }
+        arming = true
+        Task {
+            defer { arming = false }
+            do {
+                if armed, try await services.scheduler.requestAuthorization() != .authorized { throw DetentAlarmError.permissionDenied }
+                var descriptor = target.toDescriptor()
+                descriptor.isEnabled = armed
+                if armed {
+                    try await services.scheduler.schedulePrimaryAlarm(descriptor, theme: theme)
+                    target.lastScheduledSignature = descriptor.configSignature + "|theme:" + theme.rawValue
+                } else {
+                    try await services.scheduler.cancelAlarm(id: target.id)
+                    target.lastScheduledSignature = ""
+                }
+                target.isEnabled = armed
+                target.updatedAt = .now
+                feedback(armed)
+            } catch DetentAlarmError.permissionDenied { router.permissionRecovery = true }
+            catch { router.issue = error.localizedDescription }
         }
-        active.isEnabled = armed
+    }
+
+    private func feedback(_ armed: Bool) {
         if armed { services.tactile.play(try HapticEventLibrary.armSwitchLockClack()) }
         else { services.tactile.play(try HapticEventLibrary.armSwitchRelease()) }
         Task { await services.audio.play(armed ? .rockerClackUp : .rockerClackDown) }
@@ -127,5 +150,54 @@ import SwiftData
         if value.isPro && !isPro { previewTheme = value; router.panel = nil }
         else { previewTheme = nil; prefs.selectedThemeRaw = value.rawValue; save() }
         click()
+    }
+
+    func applyControlChange() {
+        let snapshot = services.store.loadSnapshot()
+        guard let slot = slots.first(where: { $0.id == snapshot.nextAlarmID }),
+              snapshot.updatedAt > slot.updatedAt, slot.isEnabled != snapshot.nextAlarmIsArmed else { return }
+        slot.isEnabled = snapshot.nextAlarmIsArmed
+        slot.updatedAt = snapshot.updatedAt
+        save()
+    }
+
+    func synchronize() {
+        dirty = true
+        guard !syncing else { return }
+        syncing = true
+        Task {
+            defer { syncing = false }
+            while dirty {
+                dirty = false
+                if await services.scheduler.authorizationStatus() == .authorized {
+                    let previous = Dictionary(slots.map { ($0.id, $0.lastScheduledSignature) },
+                                              uniquingKeysWith: { a, _ in a })
+                    do {
+                        let result = try await services.scheduler.syncAlarms(slots.map { $0.toDescriptor() },
+                            previousSignatures: previous, theme: HardwareTheme(rawValue: prefs.selectedThemeRaw) ?? .dieterChalk)
+                        for slot in slots { slot.lastScheduledSignature = result[slot.id] ?? "" }
+                        try context.save()
+                    } catch { router.issue = error.localizedDescription }
+                }
+                publish()
+            }
+        }
+    }
+
+    func publish() {
+        let now = Date()
+        let upcoming = slots.filter(\.isEnabled).compactMap { slot -> (AlarmDescriptor, Date)? in
+            let value = slot.toDescriptor()
+            guard let date = AlarmScheduleCalculator.nextFireDate(hour: value.hour, minute: value.minute,
+                weekdayMask: value.weekdayMask, after: now, calendar: .current) else { return nil }
+            return (value, date)
+        }.min { $0.1 < $1.1 }
+        let value = upcoming?.0 ?? alarm
+        services.store.saveSnapshot(SharedAlarmSnapshot(descriptor: value, nextAlarmID: value.id,
+            nextAlarmSlotNumber: value.slotNumber, nextAlarmHour: value.hour, nextAlarmMinute: value.minute,
+            nextAlarmLabel: value.label, nextAlarmFireDate: upcoming?.1, nextAlarmIsArmed: value.isEnabled,
+            nextAlarmDisarmTag: value.disarmType.shortTag, nextAlarmRepeatSummary: value.weekdayMask.summaryLabel,
+            currentFirstRingStreak: streaks.currentStreak, activeThemeRaw: prefs.selectedThemeRaw,
+            use24HourClock: prefs.use24HourClock, updatedAt: now))
     }
 }

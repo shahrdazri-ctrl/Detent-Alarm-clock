@@ -27,8 +27,8 @@ struct AppGroupStore: Sendable {
 
     func loadSnapshot() -> SharedAlarmSnapshot { read(Key.snapshotJSON) ?? SharedAlarmSnapshot() }
 
-    func recordPendingDisarm(alarmID: UUID, requiresAudioHandover: Bool, firedAt: Date) {
-        save(PendingDisarmPayload(alarmID: alarmID, requiresAudioHandover: requiresAudioHandover,
+    func recordPendingDisarm(alarmID: UUID, requiresAudioHandover: Bool, firedAt: Date, tone: AlarmTone? = nil) {
+        save(PendingDisarmPayload(alarmID: alarmID, tone: tone, requiresAudioHandover: requiresAudioHandover,
                                   firedAt: firedAt), key: Key.pendingDisarmAlarmID)
     }
 

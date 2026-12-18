@@ -1,6 +1,7 @@
 import Foundation
 
 struct SharedAlarmSnapshot: Codable, Sendable, Equatable {
+    var descriptor: AlarmDescriptor?
     var nextAlarmID: UUID?
     var nextAlarmSlotNumber = 1
     var nextAlarmHour = 7
@@ -18,6 +19,7 @@ struct SharedAlarmSnapshot: Codable, Sendable, Equatable {
 
 struct PendingDisarmPayload: Codable, Sendable, Equatable {
     let alarmID: UUID
+    var tone: AlarmTone? = nil
     let requiresAudioHandover: Bool
     let firedAt: Date
 }
