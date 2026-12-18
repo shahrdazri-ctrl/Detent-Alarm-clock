@@ -12,7 +12,13 @@ import SwiftData
     private var syncing = false
     private var dirty = false
     var previewTheme: HardwareTheme?
-    var isPro: Bool
+    let billing: StoreKitBillingManager
+    var simulatedPro: Bool?
+    var isPro: Bool {
+        get { simulatedPro ?? billing.entitlementState.isPro }
+        set { simulatedPro = newValue }
+    }
+    var gate: EntitlementGate { EntitlementGate(state: isPro ? .proLifetime : .free) }
     var history: [WakeLogSnapshot]
     var hint: String?
     private var persistTask: Task<Void, Never>?
@@ -40,7 +46,9 @@ import SwiftData
         slots = records
         active = first
         history = try db.fetch(FetchDescriptor<WakeLogEntry>()).map { $0.snapshot() }
-        isPro = services.testing && services.arguments.contains(AppConstants.LaunchArgument.proUnlocked)
+        billing = StoreKitBillingManager(appGroupStore: services.store)
+        if services.testing { simulatedPro = services.arguments.contains(AppConstants.LaunchArgument.proUnlocked) }
+        if services.testing { preferences.hasCompletedOnboarding = services.arguments.contains(AppConstants.LaunchArgument.skipOnboarding) }
         if services.testing, let override = services.arguments.first(where: { $0.hasPrefix(AppConstants.LaunchArgument.forceThemePrefix) }) {
             preferences.selectedThemeRaw = String(override.dropFirst(AppConstants.LaunchArgument.forceThemePrefix.count))
         }
@@ -129,7 +137,7 @@ import SwiftData
     }
 
     func addSlot() {
-        guard isPro else { router.upgrade = .multipleAlarms; return }
+        guard gate.canAddAlarm(currentAlarmCount: slots.count) else { router.upgrade = .multipleAlarms; return }
         let slot = AlarmModel(slotNumber: (slots.last?.slotNumber ?? 0) + 1)
         slot.hour = 8
         context.insert(slot)
@@ -148,7 +156,7 @@ import SwiftData
     }
 
     func applyTheme(_ value: HardwareTheme) {
-        if value.isPro && !isPro { previewTheme = value; router.panel = nil }
+        if !gate.allows(value) { previewTheme = value; router.panel = nil }
         else { previewTheme = nil; prefs.selectedThemeRaw = value.rawValue; save() }
         click()
     }

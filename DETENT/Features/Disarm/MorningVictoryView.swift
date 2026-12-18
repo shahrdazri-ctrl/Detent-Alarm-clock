@@ -6,11 +6,6 @@ struct Victory {
     let practice: Bool
 }
 
-@MainActor enum ReviewPromptCoordinator {
-    static func evaluateAfterCleanWake(cleanWakeCount: Int, alreadyRequested: Bool) -> Bool {
-        !alreadyRequested && cleanWakeCount == AppConstants.reviewPromptTargetCleanWakes
-    }
-}
 
 @MainActor struct MorningVictoryView: View {
     let model: ConsoleViewModel
@@ -48,9 +43,7 @@ struct Victory {
             IndustrialKeycapButton(palette: p, selected: true, action: { model.router.victory = nil }) {
                 Text("START MY DAY")
             }.accessibilityIdentifier("victory_dismiss_button")
-            ShareLink(item: "DETENT · \(streak) DAY FIRST-RING STREAK · \(duration)") {
-                Label("SHARE SPEC-CARD", systemImage: "square.and.arrow.up").font(HardwareType.label)
-            }
+            ExportCardButton(model: model, title: "SHARE SPEC-CARD")
         }.padding(22).frame(maxWidth: .infinity, maxHeight: .infinity)
             .foregroundStyle(p.primaryInk).background(HardwareChassisBackground(palette: p))
             .onAppear {

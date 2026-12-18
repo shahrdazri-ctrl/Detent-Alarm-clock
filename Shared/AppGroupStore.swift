@@ -45,3 +45,11 @@ struct AppGroupStore: Sendable {
     func pendingWakeCheck() -> PendingWakeCheck? { read(Key.pendingWakeCheckAlarmID) }
     func clearPendingWakeCheck() { defaults.removeObject(forKey: Key.pendingWakeCheckAlarmID) }
 }
+
+extension AppGroupStore {
+    func loadCachedProEntitlement() -> Bool { defaults.bool(forKey: Key.cachedProEntitlement) }
+    func saveCachedProEntitlement(_ active: Bool) {
+        defaults.set(active, forKey: Key.cachedProEntitlement)
+        defaults.set(Date(), forKey: Key.cachedEntitlementTimestamp)
+    }
+}

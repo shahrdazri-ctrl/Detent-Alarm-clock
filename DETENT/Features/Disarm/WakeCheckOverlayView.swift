@@ -39,6 +39,7 @@ import SwiftUI
     }
 
     private func confirm() {
+        if model.services.store.pendingWakeCheck() != check { model.router.wake = nil; return }
         Task {
             do {
                 try await model.services.wakeChecks.confirm(check, now: .now)

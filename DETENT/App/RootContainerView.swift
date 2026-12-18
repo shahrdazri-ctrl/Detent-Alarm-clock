@@ -10,7 +10,10 @@ import SwiftData
     var body: some View {
         Group {
             if let model {
-                instrument(model)
+                Group {
+                    if model.prefs.hasCompletedOnboarding { instrument(model) }
+                    else { OnboardingFlowView(model: model) }
+                }
                     .preferredColorScheme(model.palette.preferredColorScheme)
                     .modelContainer(model.services.container)
                     .fullScreenCover(isPresented: Binding(get: { model.router.showRitual },
@@ -27,7 +30,8 @@ import SwiftData
                             }
                         }.interactiveDismissDisabled()
                     }
-                    .onOpenURL(perform: model.router.open)
+                    .onOpenURL { url in model.router.open(url); Task { await model.router.inspect(model) } }
+                    .task { await model.billing.refreshEntitlements() }
                     .task {
                         await model.services.audio.setSoundFXEnabled(model.prefs.soundFXEnabled)
                         await model.services.audio.prepare()
@@ -103,54 +107,23 @@ import SwiftData
                 Group {
                     switch panel {
                     case .config: AlarmConfigSheet(model: model)
-                    case .settings: settings(model)
-                    case .telemetry: telemetry(model)
+                    case .settings: SettingsView(model: model)
+                    case .telemetry: TelemetryView(model: model)
                     case .dock: NightstandDockView(model: model)
                     case .windDown: WindDownDrawerView(model: model)
                     }
                 }
                 .presentationDragIndicator(.visible)
-                .modifier(PanelMessages(router: router))
+                .modifier(PanelMessages(model: model, router: router))
             }
-            .modifier(PanelMessages(router: router, root: true))
-    }
-
-    private func settings(_ model: ConsoleViewModel) -> some View {
-        @Bindable var prefs = model.prefs
-        return VStack(spacing: 16) {
-            Text("HARDWARE CHASSIS").etched(model.palette)
-            ForEach(HardwareTheme.allCases) { theme in
-                IndustrialKeycapButton(palette: .palette(for: theme), action: { model.applyTheme(theme) }) {
-                    Text(theme.displayName)
-                }
-            }
-            Toggle("Automatic landscape dock", isOn: $prefs.autoLandscapeDockEnabled)
-            Toggle("24-hour clock", isOn: $prefs.use24HourClock)
-            Toggle("Mechanical sound FX", isOn: $prefs.soundFXEnabled)
-                .onChange(of: prefs.soundFXEnabled) { _, value in
-                    Task { await model.services.audio.setSoundFXEnabled(value) }
-                }
-            Toggle("Haptics", isOn: $prefs.hapticsEnabled)
-                .onChange(of: prefs.hapticsEnabled) { _, value in model.services.tactile.isEnabled = value }
-            Button("Done") { model.router.panel = nil }
-        }.padding(24).background(model.palette.chassisPlate).onDisappear { model.save() }
-    }
-
-    private func telemetry(_ model: ConsoleViewModel) -> some View {
-        VStack {
-            Text("FIRST-RING STREAK").etched(model.palette)
-            Text("\(model.streaks.currentStreak) DAYS").font(HardwareType.counter)
-            DotMatrixCalendarCanvas(palette: model.palette, cells: model.streaks.ninetyDayGrid) { key in
-                guard let log = model.history.first(where: { $0.localDayKey == key }) else { return key }
-                return key + String(format: " · %.1fs", log.disarmDurationSeconds)
-            }
-        }.padding(20)
+            .modifier(PanelMessages(model: model, router: router, root: true))
     }
 
 
 }
 
 private struct PanelMessages: ViewModifier {
+    let model: ConsoleViewModel
     @Bindable var router: AppRouter
     var root = false
     func body(content: Content) -> some View {
@@ -160,9 +133,15 @@ private struct PanelMessages: ViewModifier {
                 set: { if !$0 { router.issue = nil } })) {
                 Button("Close") { router.issue = nil }
             } message: { Text(router.issue ?? "") }
-            .alert(router.upgrade?.headline ?? "DETENT PRO", isPresented: Binding(
-                get: { visible && router.upgrade != nil }, set: { if !$0 { router.upgrade = nil } })) {
-                Button("Continue Free") { router.upgrade = nil }
-            } message: { Text(router.upgrade?.subheadline ?? "") }
+            .fullScreenCover(isPresented: Binding(get: { visible && router.upgrade != nil && !router.showRitual },
+                set: { if !$0 { router.upgrade = nil } })) {
+                if let context = router.upgrade {
+                    PaywallView(palette: model.palette, context: context, billing: model.billing,
+                        onDismiss: { router.upgrade = nil }, onUnlocked: {
+                            if let theme = model.previewTheme { model.applyTheme(theme) }
+                            router.upgrade = nil
+                        })
+                }
+            }
     }
 }

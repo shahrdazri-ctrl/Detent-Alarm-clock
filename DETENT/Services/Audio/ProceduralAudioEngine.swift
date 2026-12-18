@@ -189,11 +189,12 @@ actor ProceduralAudioEngine {
         return try AVAudioPlayer(contentsOf: url)
     }
 
-    func previewTone(_ tone: AlarmTone) throws {
+    func previewTone(_ tone: AlarmTone, volume: Float = 1) throws {
         guard alarm == nil else { throw Failure.alarmInProgress }
         let player = try player(for: tone)
         preview?.stop()
         if session.mode == nil { try session.activate(.mechanical) }
+        player.volume = volume
         preview = player
         scheduleIdle(after: player.duration + 0.2)
         guard player.play() else { throw Failure.cannotPlay }

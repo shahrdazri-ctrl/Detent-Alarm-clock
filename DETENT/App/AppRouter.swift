@@ -28,6 +28,10 @@ enum ConfigTab: String, CaseIterable, Identifiable {
         let args = model.services.arguments
         if args.contains(AppConstants.LaunchArgument.forceNightstand) { panel = .dock }
         if args.contains(AppConstants.LaunchArgument.forceWindDown) { panel = .windDown }
+        model.prefs.hasCompletedOnboarding = args.contains(AppConstants.LaunchArgument.skipOnboarding)
+        if args.contains(AppConstants.LaunchArgument.forceSettings) { panel = .settings }
+        if args.contains(AppConstants.LaunchArgument.forceTelemetry) { panel = .telemetry }
+        if args.contains(AppConstants.LaunchArgument.forcePaywall) { upgrade = .settings }
         let prefix = AppConstants.LaunchArgument.forceDisarmPrefix
         if let arg = args.first(where: { $0.hasPrefix(prefix) }) {
             audition = DisarmType(rawValue: String(arg.dropFirst(prefix.count)))
