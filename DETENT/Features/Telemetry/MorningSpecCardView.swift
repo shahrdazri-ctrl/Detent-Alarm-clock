@@ -5,8 +5,9 @@ struct MorningSpecCardView: View {
     let palette: HardwareThemePalette
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            MachinedSpeakerGrille(rows: 3, cols: 8)
-            Text("DETENT // MORNING TELEMETRY").etched(palette)
+            DetentMark(palette: palette)
+            Horizon(palette: palette, hour: 7, animated: false).frame(minHeight: 60, maxHeight: 170)
+                .background(palette.lcdCavity).clipShape(RoundedRectangle(cornerRadius: 16))
             Spacer(minLength: 0)
             Text("\(summary.currentStreak)").font(HardwareType.lcd).foregroundStyle(palette.hardwareAccent)
             Text("DAY FIRST-RING STREAK").font(.headline.monospaced())
@@ -40,12 +41,13 @@ private struct GridDots: View {
 
 struct ExportCardButton: View {
     let model: ConsoleViewModel
-    var title = "EXPORT MORNING SPEC-CARD"
+    var title = "SHARE WAKE HISTORY"
+    var emphasized = true
     @State private var choose = false
     @State private var file: URL?
     @State private var failure: String?
     var body: some View {
-        IndustrialKeycapButton(palette: model.palette, selected: true, action: { choose = true }) {
+        IndustrialKeycapButton(palette: model.palette, selected: emphasized, action: { choose = true }) {
             Label(title, systemImage: "square.and.arrow.up")
         }.confirmationDialog("Export format", isPresented: $choose) {
             Button("9:16 STORY") { export(640) }

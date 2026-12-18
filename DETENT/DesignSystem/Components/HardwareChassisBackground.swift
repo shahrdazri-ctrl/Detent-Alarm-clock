@@ -27,7 +27,7 @@ struct WheelSheen: ViewModifier {
         if !simple {
             content.colorEffect(ShaderLibrary.knurledMetalSheen(
                 .float2(CGPoint(x: diameter / 2, y: diameter / 2)),
-                .float(Float(rotation)), .float(0.13)))
+                .float(Float(rotation)), .float(1.0)))
         } else {
             content.overlay(LinearGradient(colors: [.white.opacity(0.1), .clear, .black.opacity(0.1)],
                 startPoint: .topLeading, endPoint: .bottomTrailing).allowsHitTesting(false))
@@ -63,13 +63,12 @@ struct RecessedLCDModifier: ViewModifier {
 struct HardwareChassisBackground: View {
     let palette: HardwareThemePalette
     var body: some View {
-        ZStack {
-            palette.chassisBase.ignoresSafeArea()
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(palette.chassisPlate)
-                .modifier(HardwareGrainModifier(palette: palette))
-                .clipShape(RoundedRectangle(cornerRadius: 28))
-                .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(palette.chassisBorder))
-        }.allowsHitTesting(false)
+        LinearGradient(colors: [palette.chassisPlate, palette.chassisBase],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+            .overlay(LinearGradient(colors: [.white.opacity(0.065), .clear, .black.opacity(0.055)],
+                                    startPoint: .top, endPoint: .bottom))
+            .modifier(HardwareGrainModifier(palette: palette))
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
     }
 }

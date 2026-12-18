@@ -33,18 +33,18 @@ public enum PaywallTriggerContext: Sendable, Equatable {
         case .proChimes: return "UNLOCK ALL 6 CHIMES."
         case .windDown: return "DRIFT OFF. WAKE SHARP."
         case .dayThreeStreak: return "YOU'RE ON A ROLL."
-        case .settings: return "UPGRADE YOUR INSTRUMENT."
+        case .settings: return "DETENT PRO"
         }
     }
 
     public var subheadline: String {
         switch self {
         case .onboarding:
-            return "Zero ads. Zero weekly traps. Built like real precision hardware."
+            return "Keep one alarm for free or add a different routine for every morning."
         case .multipleAlarms:
             return "Weekday wake, gym, naps & flights — privately synced via iCloud."
         case .proTheme:
-            return "Includes all 4 Dieter Rams & OP-1 chassis + matching Home Screen icons."
+            return "Choose from four finishes with matching Home Screen icons."
         case .proDisarm:
             return "Safe-Cracker, 4-Switch Breaker Panel, Dual-Hold Ignition & 5-Min Wake Check."
         case .proChimes:
@@ -52,9 +52,9 @@ public enum PaywallTriggerContext: Sendable, Equatable {
         case .windDown:
             return "3-fader procedural Brown Drone, Warm Rain & Fan Hum with automatic fade-out."
         case .dayThreeStreak:
-            return "Lock in Founding Lifetime pricing or start 7 days free to unlock everything."
+            return "Try a new disarm mode or add a second alarm."
         case .settings:
-            return "Unlock every chassis, ritual, acoustic chime, and bedtime soundscape."
+            return "Set a different alarm for each part of your day."
         }
     }
 }

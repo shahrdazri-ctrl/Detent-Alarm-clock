@@ -19,9 +19,14 @@ import SwiftUI
         let memory = engine.difficulty == .heavy
         let next = memory ? flash : engine.expectedSwitchIndex
         VStack(spacing: 24) {
+            Text("BREAKER PANEL").etched(palette)
             Text(memory ? (flash == nil ? "REPEAT SEQUENCE" : "MEMORIZE") :
                 String(format: "NEXT · B-%02d", (next ?? 0) + 1))
                 .font(HardwareType.counter).minimumScaleFactor(0.65).lineLimit(1)
+                .foregroundStyle(palette.lcdPrimaryDigit)
+                .frame(maxWidth: .infinity, minHeight: 80)
+                .background(palette.lcdCavity, in: RoundedRectangle(cornerRadius: 16))
+                .modifier(RecessedLCDModifier(palette: palette))
             HStack(spacing: 8) {
                 ForEach(engine.sequence.indices, id: \.self) { i in
                     HardwareLEDIndicator(isLit: i < engine.currentStep, color: palette.accentSecondary)
@@ -37,17 +42,16 @@ import SwiftUI
                                 .symbolEffect(.pulse, isActive: !reduced && next == i)
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12).fill(palette.lcdCavity)
-                                RoundedRectangle(cornerRadius: 8).fill((engine.latchedSwitches.contains(i) ? palette.hardwareAccent : palette.wheelBody).gradient)
-                                    .overlay {
-                                        VStack(spacing: 4) {
-                                            ForEach(0..<4, id: \.self) { _ in Capsule().fill(.black.opacity(0.32)).frame(height: 2) }
-                                        }.padding(8)
-                                    }
-                                    .frame(height: 68).padding(.horizontal, 5).hardwareShadow(palette)
+                                SwitchCap(palette: palette, engaged: engine.latchedSwitches.contains(i))
+                                    .frame(height: 68).padding(.horizontal, 5)
+                                    .rotation3DEffect(.degrees(reduced ? 0 : (engine.latchedSwitches.contains(i) ? 9 : -9)),
+                                                      axis: (x: 1, y: 0, z: 0))
                                     .offset(y: engine.latchedSwitches.contains(i) ? -38 : 38)
                             }.frame(height: 158)
                             Text(String(format: "B-%02d", i + 1)).font(HardwareType.label)
-                        }.padding(6).background(palette.chassisBase, in: RoundedRectangle(cornerRadius: 14))
+                        }.padding(8).background(KeySurface(palette: palette))
+                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(
+                                next == i ? palette.hardwareAccent : .clear, lineWidth: 2))
                     }.buttonStyle(.plain).disabled(flash != nil || rejected)
                     .accessibilityIdentifier("breaker_\(i + 1)")
                 }

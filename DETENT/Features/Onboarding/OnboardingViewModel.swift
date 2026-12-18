@@ -15,7 +15,7 @@ import SwiftUI
     }
     func solved() {
         LocalFunnelLogger.log(.onboardingSafeCracked)
-        success = String(format: "DISARMED IN %.1fs — ZERO ADS, ZERO MATH TORTURE", -started.timeIntervalSinceNow)
+        success = String(format: "Unlocked in %.1f seconds.", -started.timeIntervalSinceNow)
         Task {
             await ProceduralAudioEngine.shared.play(.disarmVictoryChord)
             try? await Task.sleep(for: .milliseconds(900))

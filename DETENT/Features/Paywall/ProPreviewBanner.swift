@@ -7,11 +7,11 @@ import SwiftUI
     var body: some View {
         let p = HardwareThemePalette.palette(for: theme)
         HStack {
-            Text("PREVIEWING " + theme.displayName)
+            Text(theme.displayName)
             Spacer()
             Button("UNLOCK PRO", action: unlock).foregroundStyle(p.hardwareAccent)
             Button("RESET", action: reset)
-        }.font(HardwareType.label).foregroundStyle(p.lcdPrimaryDigit)
-            .padding().background(p.lcdCavity, in: Capsule()).padding(.horizontal)
+        }.lineLimit(1).minimumScaleFactor(0.75).font(HardwareType.label).foregroundStyle(p.lcdPrimaryDigit)
+            .padding(.horizontal, 14).frame(height: 44).background(p.lcdCavity, in: Capsule())
     }
 }

@@ -15,7 +15,10 @@ struct BrushedMetalFader: View {
     }
 
     var body: some View {
-        VStack {
+        VStack(spacing: 11) {
+            Image(systemName: title == "RAIN" ? "cloud.rain.fill" : (title == "FAN" ? "fan.fill" : "waveform"))
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(palette.primaryInk)
             Text(title).etched(palette)
             GeometryReader { geo in
                 let travel = max(1, geo.size.height - 44)
@@ -29,11 +32,21 @@ struct BrushedMetalFader: View {
                     Capsule().fill(palette.lcdCavity).frame(width: 10)
                         .overlay(Capsule().strokeBorder(LinearGradient(colors: [palette.cavityShadow, palette.cavityHighlight],
                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2))
-                    RoundedRectangle(cornerRadius: 6).fill(palette.wheelBody.gradient)
+                    Capsule().fill(palette.hardwareAccent)
+                        .frame(width: 4, height: travel * CGFloat(level))
+                        .shadow(color: palette.hardwareAccent.opacity(0.65), radius: 4)
+                        .offset(y: travel * CGFloat(1 - level) / 2)
+                    KeySurface(palette: palette, radius: 7)
                         .frame(width: 56, height: 40)
                         .modifier(HardwareGrainModifier(palette: palette))
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(palette.wheelRimLight, lineWidth: 1))
-                        .overlay(Rectangle().fill(palette.hardwareAccent).frame(height: 3))
+                        .overlay {
+                            VStack(spacing: 5) {
+                                Capsule().fill(palette.cavityShadow).frame(width: 34, height: 2)
+                                Rectangle().fill(palette.hardwareAccent).frame(height: 4)
+                                Capsule().fill(palette.cavityShadow).frame(width: 34, height: 2)
+                            }
+                        }
                         .hardwareShadow(palette)
                         .offset(y: (0.5 - CGFloat(level)) * travel)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -44,6 +57,9 @@ struct BrushedMetalFader: View {
             }
             Text(level, format: .percent.precision(.fractionLength(0))).font(HardwareType.label)
         }
+        .padding(.vertical, 14)
+        .background(palette.chassisBase.opacity(0.75), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(palette.chassisBorder))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(level.formatted(.percent.precision(.fractionLength(0))))

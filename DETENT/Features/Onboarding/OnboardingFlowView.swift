@@ -3,56 +3,92 @@ import SwiftUI
 @MainActor struct OnboardingFlowView: View {
     let model: ConsoleViewModel
     @State private var flow = OnboardingViewModel()
+    @Environment(\.accessibilityReduceMotion) private var reduced
     private var p: HardwareThemePalette { .palette(for: .dieterChalk) }
+    private var page: Int { flow.step == .spinDial ? 1 : (flow.step == .crackSafe ? 2 : 3) }
 
     var body: some View {
         if flow.step == .foundingPaywall {
             PaywallView(palette: p, context: .onboarding, billing: model.billing, onDismiss: finish, onUnlocked: finish)
         } else {
-            VStack(spacing: 14) {
-                MachinedSpeakerGrille()
-                switch flow.step {
-                case .spinDial:
-                    Text("MEET DETENT.").font(HardwareType.counter)
-                    Text("Spin the machined dial to set tomorrow’s wake time.").font(HardwareType.body)
-                    RecessedLCDDisplay(palette: p, hour: model.active.hour, minute: model.active.minute,
-                        use24HourClock: model.prefs.use24HourClock, isArmed: false, alarmLabel: "WAKE",
-                        toneDisplayName: "DIETER PULSE", disarmShortTag: "DIAL LOCK", nextFireDate: nil,
-                        onTapTime: model.togglePeriod, onTapLabel: model.click)
-                        .frame(height: 124).shadow(color: flow.ready ? p.hardwareAccent.opacity(0.5) : .clear, radius: 8)
-                    KnurledRotaryWheel(palette: p, diameter: 222, isFineMode: model.fine,
-                        onToggleFineMode: { model.fine.toggle() }, onStepDelta: { flow.spin($0, $1, model: model) })
-                    IndustrialKeycapButton(palette: p, selected: flow.ready, action: {
-                        flow.started = .now
-                        flow.step = .crackSafe
-                    }) { Text("ARM & TEST DISARM") }.disabled(!flow.ready).accessibilityIdentifier("onboarding_step1_continue")
-                case .crackSafe:
-                    Text("NO SNOOZING HALF-ASLEEP.").font(.title3.bold())
-                    Text(flow.success ?? "Crack 2 mechanical tumblers to silence the alarm.").font(HardwareType.body)
-                    SafeCrackerDisarmView(palette: p, difficulty: .light, solved: flow.solved)
-                        .task {
-                            try? await model.services.audio.previewTone(.dieterPulse, volume: 0.5)
-                            try? await Task.sleep(for: .milliseconds(2500))
-                            await model.services.audio.stopPreview()
+            GeometryReader { geo in
+                let height = max(geo.size.height, 610)
+                let compact = height < 700
+                ScrollView {
+                    VStack(alignment: .leading, spacing: compact ? 13 : 19) {
+                        HStack {
+                            DetentMark(palette: p)
+                            Spacer()
+                            Text("0\(page) / 03").font(HardwareType.label)
+                            ForEach(1...3, id: \.self) { index in
+                                Capsule().fill(index <= page ? p.hardwareAccent : p.cavityShadow)
+                                    .frame(width: 14, height: 5)
+                            }
                         }
-                    Button("Skip Preview") { flow.step = .requestAlarmKit }.accessibilityIdentifier("onboarding_skip_preview")
-                case .requestAlarmKit:
-                    ZStack {
-                        Image(systemName: "iphone").font(.system(size: 150))
-                        Label("DETENT · WAKE", systemImage: "alarm.fill").font(HardwareType.label)
-                            .padding().background(p.hardwareAccent, in: Capsule()).hardwareShadow(p)
+                        Spacer(minLength: 0)
+                        switch flow.step {
+                        case .spinDial:
+                            heading("Set your alarm", "Turn the dial to change the time. Tap the center for one-minute steps.")
+                            RecessedLCDDisplay(palette: p, hour: model.active.hour, minute: model.active.minute,
+                                use24HourClock: model.prefs.use24HourClock, isArmed: false, alarmLabel: model.active.label,
+                                nextFireDate: nil, instruction: model.hint ?? "ARM ON THE CONSOLE",
+                                onTapTime: model.togglePeriod)
+                                .frame(height: compact ? 136 : 164)
+                            KnurledRotaryWheel(palette: p, diameter: compact ? 196 : 258, isFineMode: model.fine,
+                                onToggleFineMode: { model.fine.toggle(); model.click() },
+                                onStepDelta: { flow.spin($0, $1, model: model) })
+                                .frame(maxWidth: .infinity)
+                            Spacer(minLength: 0)
+                            IndustrialKeycapButton(palette: p, selected: true, action: {
+                                flow.started = .now
+                                flow.step = .crackSafe
+                            }) {
+                                Label(flow.ready ? "TRY THE LOCK" : "CONTINUE", systemImage: "arrow.right")
+                                    .frame(height: 50)
+                            }.accessibilityIdentifier("onboarding_step1_continue")
+                        case .crackSafe:
+                            heading("Try the lock", flow.success ?? "Follow the arrow to each number. Turn slowly as you get close.")
+                            SafeCrackerDisarmView(palette: p, difficulty: .light, solved: flow.solved)
+                                .frame(height: compact ? 348 : 460)
+                                .task {
+                                    try? await model.services.audio.previewTone(.dieterPulse, volume: 0.5)
+                                    try? await Task.sleep(for: .milliseconds(2500))
+                                    await model.services.audio.stopPreview()
+                                }
+                            Spacer(minLength: 0)
+                            IndustrialKeycapButton(palette: p, action: { flow.step = .requestAlarmKit }) {
+                                Text("SKIP PREVIEW")
+                            }.accessibilityIdentifier("onboarding_skip_preview")
+                        case .requestAlarmKit:
+                            Horizon(palette: p, hour: model.active.hour, minute: model.active.minute)
+                                .frame(height: compact ? 184 : 245)
+                                .background(p.lcdCavity).clipShape(RoundedRectangle(cornerRadius: 24))
+                            heading("Let DETENT ring", "Allow system alarms so your iPhone can wake you through Silent Mode and Focus, even with DETENT closed.")
+                            Label("Flip the switch on the console to arm your alarm.", systemImage: "power")
+                                .font(HardwareType.body)
+                            Spacer(minLength: 0)
+                            IndustrialKeycapButton(palette: p, selected: true, action: enable) {
+                                Text("ENABLE SYSTEM ALARMS")
+                            }.accessibilityIdentifier("onboarding_enable_alarmkit")
+                        case .foundingPaywall: EmptyView()
+                        }
                     }
-                    Text("RINGS THROUGH SILENT & FOCUS.").font(.title.bold())
-                    ForEach(["POWERED BY NATIVE iOS ALARMKIT", "WORKS EVEN WHEN APP IS SWIPED CLOSED", "ZERO OVERNIGHT BATTERY DRAIN"], id: \.self) {
-                        Text("● " + $0).font(HardwareType.label)
-                    }
-                    IndustrialKeycapButton(palette: p, selected: true, action: enable) {
-                        Text("ENABLE SYSTEM ALARMS")
-                    }.accessibilityIdentifier("onboarding_enable_alarmkit")
-                case .foundingPaywall: EmptyView()
+                    .foregroundStyle(p.primaryInk)
+                    .padding(20)
+                    .frame(maxWidth: 480, minHeight: height)
+                    .frame(maxWidth: .infinity)
+                    .animation(reduced ? nil : .snappy(duration: 0.32), value: page)
                 }
-            }.multilineTextAlignment(.center).padding(18).foregroundStyle(p.primaryInk)
-                .frame(maxWidth: .infinity, maxHeight: .infinity).background(HardwareChassisBackground(palette: p))
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(HardwareChassisBackground(palette: p))
+        }
+    }
+
+    private func heading(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 34, weight: .heavy)).tracking(-1.2)
+            Text(detail).font(.body).foregroundStyle(p.secondaryInk).fixedSize(horizontal: false, vertical: true)
         }
     }
 

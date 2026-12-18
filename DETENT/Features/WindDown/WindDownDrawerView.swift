@@ -8,8 +8,8 @@ import SwiftUI
     var body: some View {
         VStack(spacing: 16) {
             HStack {
+                Text("Wind down").font(.title.bold())
                 MachinedSpeakerGrille()
-                Text("BEDTIME WIND-DOWN // PROCEDURAL DSP").etched(p).lineLimit(1).minimumScaleFactor(0.65)
                 Spacer()
                 Button("Close", systemImage: "xmark", action: close).labelStyle(.iconOnly).frame(width: 44, height: 44)
             }
@@ -21,6 +21,9 @@ import SwiftUI
                     Text(model.isPro ? "FADE-OUT" : (mixer.running ? "LIVE PREVIEW" : "PREVIEW"))
                         .font(HardwareType.label)
                     Spacer()
+                    MixerWave(color: p.hardwareAccent, running: mixer.running)
+                        .frame(width: 82, height: 40)
+                    Spacer()
                     Text(String(format: "%02d:%02d", left / 60, left % 60)).font(HardwareType.counter)
                 }.padding(14).foregroundStyle(p.lcdPrimaryDigit)
                     .background(p.lcdCavity, in: RoundedRectangle(cornerRadius: 14))
@@ -30,7 +33,7 @@ import SwiftUI
                 fader("BROWN", \.windDownBrownLevel)
                 fader("RAIN", \.windDownRainLevel)
                 fader("FAN", \.windDownFanLevel)
-            }.frame(minHeight: 150, maxHeight: 320)
+            }.frame(minHeight: 190, maxHeight: 322)
             HStack {
                 ForEach([15, 30, 45, 60], id: \.self) { minutes in
                     IndustrialKeycapButton(palette: p, selected: model.prefs.windDownDurationMinutes == minutes, action: {
@@ -50,7 +53,7 @@ import SwiftUI
                 Text(model.isPro ? "START WIND-DOWN & DOCK" : "START \(model.prefs.windDownDurationMinutes)M FADE-OUT")
             }
             HStack {
-                if mixer.running { Button("STOP AUDIO") { mixer.stop() }.font(HardwareType.label) }
+                if mixer.running { Button("STOP AUDIO") { mixer.stop() }.font(HardwareType.label).frame(height: 44) }
                 Button(action: close) {
                     Capsule().fill(p.secondaryInk).frame(width: 44, height: 4).frame(maxWidth: .infinity, minHeight: 30)
                 }.accessibilityLabel("Close mixer")
@@ -73,5 +76,26 @@ import SwiftUI
             model.prefs[keyPath: key] = $0
             mixer.adjust(model)
         })) { _ in model.click() }.accessibilityIdentifier("winddown_" + title.lowercased())
+    }
+}
+
+private struct MixerWave: View {
+    let color: Color
+    let running: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduced
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !running || reduced)) { tick in
+            let phase = running && !reduced ? tick.date.timeIntervalSinceReferenceDate * 5 : 0.0
+            Canvas { context, size in
+                for i in 0..<24 {
+                    let wave = sin(Double(i) * 0.32 + phase) * cos(Double(i) * 0.71 - phase)
+                    let height = 4 + abs(wave) * (size.height - 4)
+                    let bar = CGRect(x: CGFloat(i) * size.width / 24, y: (size.height - height) / 2,
+                                     width: 2, height: height)
+                    context.fill(Path(roundedRect: bar, cornerRadius: 1), with: .color(color))
+                }
+            }
+        }.accessibilityHidden(true)
     }
 }

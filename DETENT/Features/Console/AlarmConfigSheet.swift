@@ -2,6 +2,7 @@ import SwiftUI
 
 @MainActor struct AlarmConfigSheet: View {
     let model: ConsoleViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var playing: AlarmTone?
     @State private var ritual: DisarmType?
     @State private var lockedTone: AlarmTone?
@@ -9,7 +10,13 @@ import SwiftUI
     private var p: HardwareThemePalette { model.palette }
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
+            HStack {
+                Text(AlarmReadout.time(hour: model.active.hour, minute: model.active.minute,
+                    use24HourClock: model.prefs.use24HourClock)).font(.title.bold().monospacedDigit())
+                Spacer()
+                Button("Done") { model.router.panel = nil }.frame(minHeight: 44)
+            }
             HStack {
                 TextField("WAKE", text: Binding(get: { model.active.label }, set: {
                     model.active.label = String($0.uppercased().prefix(18))
@@ -18,14 +25,14 @@ import SwiftUI
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
                 .font(.system(.headline, design: .monospaced)).foregroundStyle(p.lcdPrimaryDigit)
                 .padding(12).background(p.lcdCavity, in: RoundedRectangle(cornerRadius: 10))
-                .accessibilityIdentifier("alarm_label")
+                .accessibilityLabel("Alarm name").accessibilityIdentifier("alarm_label")
                 if model.active.slotNumber > 1 {
                     Button("Delete", systemImage: "trash", role: .destructive) {
                         model.removeSlot(model.active)
                         model.router.panel = nil
-                    }.labelStyle(.iconOnly)
+                    }.labelStyle(.iconOnly).frame(width: 44, height: 44)
                 }
-                Button("DONE") { model.router.panel = nil }.font(HardwareType.label)
+
             }
             HStack {
                 ForEach(ConfigTab.allCases) { tab in
@@ -45,8 +52,8 @@ import SwiftUI
                 }.padding(.vertical, 10)
             }
         }
-        .padding(20).foregroundStyle(p.primaryInk).background(p.chassisPlate)
-        .presentationDetents([.medium, .large])
+        .padding(20).foregroundStyle(p.primaryInk).background(HardwareChassisBackground(palette: p))
+        .presentationDetents([.large])
         .onDisappear {
             stop()
             if model.active.label.trimmingCharacters(in: .whitespaces).isEmpty { model.active.label = "WAKE" }
@@ -82,10 +89,10 @@ import SwiftUI
                 } label: {
                     HStack {
                         Image(systemName: playing == tone ? "waveform" : "play.fill")
-                            .symbolEffect(.variableColor.iterative, isActive: playing == tone)
+                            .symbolEffect(.variableColor.iterative, isActive: !reduced && playing == tone)
                             .frame(width: 28).foregroundStyle(p.hardwareAccent)
                         VStack(alignment: .leading) {
-                            Text(tone.displayName).font(HardwareType.label)
+                            Text(tone.displayName).font(.subheadline.bold())
                             Text(tone.subtitle).font(.caption).foregroundStyle(p.secondaryInk)
                         }
                     }.frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
@@ -94,7 +101,9 @@ import SwiftUI
                     if tone.isPro && !model.isPro { lockedTone = tone; listen(tone) }
                     else { lockedTone = nil; model.active.toneRaw = tone.rawValue; model.changed(); model.click() }
                 }.font(HardwareType.label).frame(minHeight: 44)
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plain).padding(.horizontal, 10).padding(.vertical, 5)
+                .background(p.chassisPlate, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(model.alarm.tone == tone ? p.hardwareAccent : p.chassisBorder))
             if lockedTone == tone {
                 IndustrialKeycapButton(palette: p, selected: true, action: { model.router.upgrade = .proChimes }) {
                     Text("UNLOCK PRO CHIMES")
@@ -114,13 +123,14 @@ import SwiftUI
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(type.displayName).font(HardwareType.label)
+                            Text(type.displayName).font(.subheadline.bold())
                             Text(type.summaryCopy).font(.caption)
                         }
                         Spacer()
                         if type.isPro && !model.isPro { Text("PRO").etched(p) }
                         Image(systemName: type == selected ? "checkmark.circle.fill" : "circle")
-                    }.padding(10).background(p.chassisBase, in: RoundedRectangle(cornerRadius: 10))
+                    }.padding(12).background(p.chassisPlate, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(type == selected ? p.hardwareAccent : p.chassisBorder))
                 }.buttonStyle(.plain)
             }
             HStack {

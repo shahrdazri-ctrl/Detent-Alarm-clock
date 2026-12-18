@@ -13,7 +13,7 @@ struct SettingsView: View {
         let p = model.palette
         VStack {
             HStack {
-                Text("HARDWARE SETTINGS").etched(p)
+                Text("Settings").font(.title.bold())
                 Spacer()
                 Button("Done") { model.router.panel = nil }
             }
@@ -25,28 +25,36 @@ struct SettingsView: View {
                             Button { model.applyTheme(theme) } label: {
                                 VStack {
                                     ZStack {
-                                        Circle().fill(swatch.wheelBody.gradient).hardwareShadow(swatch)
-                                        Circle().strokeBorder(swatch.wheelTickMajor, style: StrokeStyle(lineWidth: 4, dash: [1, 4]))
-                                        Capsule().fill(swatch.hardwareAccent).frame(width: 4, height: 15).offset(y: -14)
-                                    }.frame(width: 58, height: 58)
+                                        MachinedDial(palette: swatch, diameter: 86, radians: 0.55, graduations: 60)
+                                        DialHub().frame(width: 35, height: 35)
+                                    }
+                                    .shadow(color: swatch.wheelRimShadow, radius: 4, y: 4)
+                                    .overlay(alignment: .topTrailing) {
+                                        if theme == model.theme {
+                                            Image(systemName: "checkmark.circle.fill").foregroundStyle(swatch.hardwareAccent)
+                                                .background(.black, in: Circle()).offset(x: 13)
+                                        } else if !model.gate.allows(theme) {
+                                            Text("PRO").font(HardwareType.label).offset(x: 14)
+                                        }
+                                    }
                                     Text(theme.displayName).font(HardwareType.label)
                                 }.padding(12).frame(maxWidth: .infinity).foregroundStyle(swatch.primaryInk)
-                                    .background(swatch.chassisBase, in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme == model.theme ? swatch.hardwareAccent : swatch.chassisBorder))
+                                    .background(KeySurface(palette: swatch))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme == model.theme ? swatch.hardwareAccent : swatch.chassisBorder, lineWidth: theme == model.theme ? 2 : 1))
                             }.buttonStyle(.plain).accessibilityIdentifier("theme_" + theme.rawValue)
                         }
                     }
                     if model.isPro {
-                        Button("MATCH HOME SCREEN ICON") {
+                        Button("Match Home Screen icon") {
                             Task { do { try await AlternateIconManager.setIcon(for: model.theme) } catch { status = error.localizedDescription } }
                         }
                     }
-                    Toggle("Mechanical Sound FX", isOn: $prefs.soundFXEnabled)
+                    Toggle("Dial and switch sounds", isOn: $prefs.soundFXEnabled)
                         .onChange(of: prefs.soundFXEnabled) { _, value in Task { await model.services.audio.setSoundFXEnabled(value) } }
-                    Toggle("Custom CoreHaptics", isOn: $prefs.hapticsEnabled)
+                    Toggle("Haptic feedback", isOn: $prefs.hapticsEnabled)
                         .onChange(of: prefs.hapticsEnabled) { _, value in model.services.tactile.isEnabled = value }
                     Toggle("24-Hour Clock", isOn: $prefs.use24HourClock)
-                    Toggle("Auto-Landscape Nightstand Dock", isOn: $prefs.autoLandscapeDockEnabled)
+                    Toggle("Open dock in landscape", isOn: $prefs.autoLandscapeDockEnabled)
                     Divider()
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -72,7 +80,7 @@ struct SettingsView: View {
                     #if DEBUG
                     DisclosureGroup("Diagnostics") { DebugDiagnosticsView(model: model) }
                     #endif
-                }.padding(.vertical).font(HardwareType.body)
+                }.padding(.horizontal, 4).padding(.vertical).font(HardwareType.body).tint(p.accentSecondary)
             }
         }.padding(18).background(HardwareChassisBackground(palette: p)).foregroundStyle(p.primaryInk)
         .task(id: phase) { authorized = await model.services.scheduler.authorizationStatus() == .authorized }

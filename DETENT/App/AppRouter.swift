@@ -26,6 +26,16 @@ enum ConfigTab: String, CaseIterable, Identifiable {
         #if DEBUG
         guard model.services.testing else { return }
         let args = model.services.arguments
+        if args.contains("-UITEST_ARMED") {
+            model.active.minute = 30
+            model.active.isEnabled = true
+            model.publish()
+        }
+        if args.contains("-UITEST_NIGHT") {
+            model.active.hour = 22
+            model.active.minute = 45
+            model.active.label = "NIGHT SHIFT"
+        }
         if args.contains(AppConstants.LaunchArgument.forceNightstand) { panel = .dock }
         if args.contains(AppConstants.LaunchArgument.forceWindDown) { panel = .windDown }
         model.prefs.hasCompletedOnboarding = args.contains(AppConstants.LaunchArgument.skipOnboarding)

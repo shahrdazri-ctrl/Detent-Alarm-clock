@@ -19,16 +19,22 @@ struct Victory {
         let entry = victory.entry
         let duration = String(format: "%.1fs", entry.disarmDurationSeconds)
         let streak = model.streaks.currentStreak
-        VStack(spacing: 26) {
-            MachinedSpeakerGrille()
-            Text(victory.practice ? "PRACTICE COMPLETE" : "DETENT // MORNING TELEMETRY").etched(p)
-            HStack {
-                Text("AWAKE ·")
-                Text(entry.disarmedAt, style: .time)
-            }.font(HardwareType.counter).lineLimit(1).minimumScaleFactor(0.65)
-                .foregroundStyle(p.accentSecondary).padding(16)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(p.accentSecondary, lineWidth: 3))
+        VStack(spacing: 22) {
+            DetentMark(palette: p)
+            Text(victory.practice ? "PRACTICE COMPLETE" : "MORNING REPORT").etched(p)
+            VStack(spacing: 0) {
+                Horizon(palette: p, hour: 7)
+                    .frame(minHeight: 100, maxHeight: 204)
+                HStack {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(p.hardwareAccent)
+                    Text("Awake at")
+                    Text(entry.disarmedAt, style: .time)
+                }
+                .font(.title.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.68)
+                .foregroundStyle(p.lcdPrimaryDigit).padding(.bottom, 22)
                 .scaleEffect(stamped || reduced ? 1 : 1.18).opacity(stamped ? 1 : 0)
+            }
+            .background(p.lcdCavity).clipShape(RoundedRectangle(cornerRadius: 24))
             HStack {
                 metric("DISARM TIME", duration)
                 metric("FIRST RING", "\(streak) DAYS")
@@ -43,7 +49,7 @@ struct Victory {
             IndustrialKeycapButton(palette: p, selected: true, action: { model.router.victory = nil }) {
                 Text("START MY DAY")
             }.accessibilityIdentifier("victory_dismiss_button")
-            ExportCardButton(model: model, title: "SHARE SPEC-CARD")
+            ExportCardButton(model: model, title: "SHARE WAKE HISTORY", emphasized: false)
         }.padding(22).frame(maxWidth: .infinity, maxHeight: .infinity)
             .foregroundStyle(p.primaryInk).background(HardwareChassisBackground(palette: p))
             .onAppear {

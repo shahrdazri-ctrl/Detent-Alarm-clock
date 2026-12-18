@@ -50,15 +50,15 @@ struct PaywallView: View {
                 ? "$0.00 due today · Then \(p)/year · Cancel anytime in Settings."
                 : "Billed \(p) annually · Cancel anytime in Apple Account Settings."
         case .lifetime:
-            return "One-time Founding Month purchase · Never billed again."
+            return "One-time purchase. No subscription."
         case .monthly:
-            return "Billed monthly · Cancel anytime in 2 taps."
+            return "Billed monthly · Cancel in Apple Account Settings."
         }
     }
 
     var body: some View {
         ZStack {
-            palette.chassisBase.ignoresSafeArea()
+            HardwareChassisBackground(palette: palette)
 
             VStack(spacing: 0) {
                     // Top Bar: Honest, Immediately Visible Dismiss Button (Zero Dark Patterns)
@@ -66,7 +66,7 @@ struct PaywallView: View {
                         Text(context.eyebrow)
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
                             .kerning(1.8)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.black)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .background(Capsule().fill(palette.hardwareAccent))
@@ -95,52 +95,48 @@ struct PaywallView: View {
                     // Contextual Hardware Headline
                     VStack(alignment: .leading, spacing: 6) {
                         Text(context.headline)
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
+                            .font(.system(size: 28, weight: .heavy))
                             .foregroundStyle(palette.primaryInk)
                         Text(context.subheadline)
                             .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(palette.secondaryInk)
                     }
 
-                    // 4 Precision Spec Value Rows
-                    VStack(alignment: .leading, spacing: 10) {
-                        specRow("01", "All 3 Mechanical Disarm Rituals + 5-Min Wake Check")
-                        specRow("02", "4 Braun & OP-1 Hardware Chassis + Matching App Icons")
-                        specRow("03", "3-Fader Bedtime Wind-Down + All 6 Acoustic Chimes")
-                        specRow("04", "Unlimited Alarm Slots + Private iCloud Telemetry Sync")
+                    HStack(spacing: 12) {
+                        MachinedDial(palette: palette, diameter: 92, radians: 0.6, graduations: 60)
+                            .overlay(DialHub().frame(width: 40, height: 40))
+                        VStack(alignment: .leading, spacing: 8) {
+                            specRow("01", "Three disarm modes and Wake Check")
+                            specRow("02", "Four finishes and matching icons")
+                            specRow("03", "Six chimes and a sleep mixer")
+                            specRow("04", "Unlimited alarms")
+                        }
                     }
                     .padding(14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(palette.chassisPlate)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .strokeBorder(palette.chassisBorder, lineWidth: 1.2)
-                            )
-                    )
+                    .background(palette.lcdCavity, in: RoundedRectangle(cornerRadius: 20))
 
                     // 3 Transparent Pricing Cards
                     VStack(spacing: 10) {
                         planCard(
                             plan: .annual,
                             title: "ANNUAL PRO",
-                            badge: "7 DAYS FREE · BEST VALUE",
+                            badge: billing.isAnnualTrialEligible ? "7 DAYS FREE" : nil,
                             price: "\(displayPrice(for: .annual, fallback: "$39.99"))/yr",
-                            detail: billing.isAnnualTrialEligible ? "Full 7-day free trial" : "Annual subscription"
+                            detail: "Annual subscription"
                         )
                         planCard(
                             plan: .lifetime,
                             title: "FOUNDING LIFETIME",
-                            badge: "LAUNCH MONTH · PAY ONCE",
+                            badge: "PAY ONCE",
                             price: displayPrice(for: .lifetime, fallback: "$59.99"),
-                            detail: "One-time purchase · Own forever, zero recurring bills"
+                            detail: "Lifetime access"
                         )
                         planCard(
                             plan: .monthly,
                             title: "MONTHLY PRO",
                             badge: nil,
                             price: "\(displayPrice(for: .monthly, fallback: "$5.99"))/mo",
-                            detail: "Flexible monthly access · Zero weekly traps"
+                            detail: "Monthly subscription"
                         )
                     }
 
@@ -157,21 +153,17 @@ struct PaywallView: View {
                     } label: {
                         HStack {
                             if isPurchasing {
-                                ProgressView().tint(.white)
+                                ProgressView().tint(.black)
                             } else {
                                 Text(ctaTitle)
                                     .font(.system(size: 15, weight: .bold, design: .monospaced))
                                     .kerning(1.2)
                             }
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.black)
                         .frame(maxWidth: .infinity)
                         .frame(height: 54)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(palette.hardwareAccent)
-                                .shadow(color: palette.hardwareAccent.opacity(0.35), radius: 10, x: 0, y: 6)
-                        )
+                        .background(KeySurface(palette: palette, selected: true))
                     }
                     .disabled(isPurchasing)
                     .buttonStyle(.plain)
@@ -226,8 +218,8 @@ struct PaywallView: View {
                 .font(.system(size: 11, weight: .bold, design: .monospaced))
                 .foregroundStyle(palette.hardwareAccent)
             Text(copy)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(palette.primaryInk)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(palette.lcdPrimaryDigit)
         }
     }
 
@@ -267,7 +259,7 @@ struct PaywallView: View {
                     if let badge {
                         Text(badge)
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
-                            .foregroundStyle(isSelected ? .white : palette.hardwareAccent)
+                            .foregroundStyle(isSelected ? Color.black : palette.primaryInk)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .background(

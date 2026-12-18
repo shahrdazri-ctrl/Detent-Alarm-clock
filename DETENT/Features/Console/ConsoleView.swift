@@ -5,12 +5,19 @@ struct ConsoleMetrics {
     let diameter: CGFloat
     let gap: CGFloat
     let padding: CGFloat
-    init(_ size: CGSize) {
+    let screen: CGFloat
+    let height: CGFloat
+
+    init(_ size: CGSize, banner: Bool = false) {
         inset = size.width >= 393 ? 20 : 16
-        padding = size.height < 650 ? 4 : 14
-        let room = size.height - 348 - padding * 2 - 14
-        diameter = min(248, size.width - 2 * inset - 102, max(160, room - 18))
-        gap = max(0, (room - diameter) / 6)
+        let available = size.height - (banner ? 54 : 0)
+        padding = available < 680 ? 4 : 14
+        screen = available < 680 ? 136 : min(176, available * 0.215)
+        // Header, wheel channel, repeat keys, config keys and footer.
+        let fixed = 46 + 14 + 68 + 68 + 48 + screen + 2 * padding
+        diameter = min(264, size.width - 2 * inset - 96, max(208, available - fixed - 50))
+        gap = max(10, (available - fixed - diameter) / 5)
+        height = fixed + diameter + 5 * gap + (banner ? 54 : 0)
     }
 }
 
@@ -21,69 +28,81 @@ struct ConsoleMetrics {
 
     var body: some View {
         GeometryReader { geo in
-            let m = ConsoleMetrics(geo.size)
-            VStack(spacing: m.gap) {
-                lip.frame(height: 26)
-                header.frame(height: 44)
-                RecessedLCDDisplay(palette: p, hour: model.active.hour, minute: model.active.minute,
-                    use24HourClock: model.prefs.use24HourClock, isArmed: model.active.isEnabled,
-                    alarmLabel: model.hint ?? model.active.label, toneDisplayName: model.alarm.tone.displayName,
-                    disarmShortTag: model.alarm.disarmType.shortTag, nextFireDate: model.nextFire,
-                    onTapTime: model.togglePeriod, onTapLabel: { router.configure(.tone) })
-                    .frame(height: 124)
-                deck(m).frame(height: m.diameter + 14)
-                weekdays.frame(height: 44)
-                configuration.frame(height: 56)
-                AlarmSlotRailView(model: model).frame(height: 54)
-            }
-            .padding(.horizontal, m.inset)
-            .padding(.vertical, m.padding)
-            .frame(width: geo.size.width, height: geo.size.height)
-            .background(HardwareChassisBackground(palette: p))
-            .overlay(alignment: .bottom) {
+            let banner = model.previewTheme != nil || model.gate.banner(
+                streak: model.streaks.currentStreak, dismissed: model.prefs.hasDismissedDayThreeBanner)
+            let m = ConsoleMetrics(geo.size, banner: banner)
+            let content = VStack(spacing: 0) {
+                VStack(spacing: m.gap) {
+                    header.frame(height: 46)
+                    RecessedLCDDisplay(palette: p, hour: model.active.hour, minute: model.active.minute,
+                        use24HourClock: model.prefs.use24HourClock, isArmed: model.active.isEnabled,
+                        alarmLabel: model.active.label, nextFireDate: model.nextFire, instruction: model.hint,
+                        onTapTime: model.togglePeriod, onTapLabel: { router.configure(.tone) })
+                        .frame(height: m.screen)
+                    deck(m).frame(height: m.diameter + 14)
+                    weekdays.frame(height: 68)
+                    configuration.frame(height: 68)
+                    HStack(spacing: 10) {
+                        AlarmSlotRailView(model: model)
+                        windDown
+                    }.frame(height: 48)
+                }
                 if let theme = model.previewTheme {
                     ProPreviewBanner(theme: theme, unlock: { router.upgrade = .proTheme(theme) },
-                                     reset: { model.previewTheme = nil })
-                } else if !model.isPro && !model.prefs.hasDismissedDayThreeBanner &&
-                            model.streaks.currentStreak >= AppConstants.dayThreeUpgradeBannerStreak {
-                    DayThreeStreakBanner(model: model)
+                                     reset: { model.previewTheme = nil }).frame(height: 54, alignment: .bottom)
+                } else if banner {
+                    DayThreeStreakBanner(model: model).frame(height: 54, alignment: .bottom)
                 }
             }
-        }.foregroundStyle(p.primaryInk)
+            .padding(.horizontal, m.inset).padding(.vertical, m.padding)
+            .frame(maxWidth: 500).frame(maxWidth: .infinity)
+            if m.height > geo.size.height + 0.5 {
+                ScrollView { content }
+            } else { content }
+        }
+        .background(HardwareChassisBackground(palette: p))
+        .foregroundStyle(p.primaryInk)
     }
 
-    private var lip: some View {
+    private var windDown: some View {
         Button { router.panel = .windDown } label: {
-            HStack {
-                Capsule().fill(p.cavityShadow).frame(width: 38, height: 4)
+            HStack(spacing: 6) {
+                Image(systemName: "moon.stars.fill").foregroundStyle(p.hardwareAccent)
                 if model.mixer.running {
-                    HardwareLEDIndicator(isLit: true, color: p.accentSecondary)
                     TimelineView(.periodic(from: .now, by: 1)) { tick in
                         let seconds = model.mixer.remaining(at: tick.date)
-                        Text(model.mixer.preview ? "LIVE PREVIEW · \(seconds)S" : "WIND-DOWN · \((seconds + 59) / 60)M LEFT").etched(p)
+                        Text(model.mixer.preview ? "PREVIEW \(seconds)S" : "\((seconds + 59) / 60)M LEFT")
                     }
-                } else { Text("WIND-DOWN").etched(p) }
-                Capsule().fill(p.cavityShadow).frame(width: 38, height: 4)
-            }.frame(maxWidth: .infinity, minHeight: 26).contentShape(Rectangle())
-        }.buttonStyle(.plain)
-        .simultaneousGesture(DragGesture().onEnded { value in
-            if value.translation.height > 42 { router.panel = .windDown }
-        })
+                } else { Text("WIND DOWN") }
+            }
+            .font(.system(size: 12, weight: .bold, design: .monospaced))
+            .lineLimit(1).minimumScaleFactor(0.75)
+            .frame(width: 122, height: 44)
+            .foregroundStyle(p.lcdPrimaryDigit)
+            .background(p.lcdCavity, in: Capsule())
+        }
+        .buttonStyle(.plain)
         .accessibilityIdentifier("console_winddown_button")
     }
 
     private var header: some View {
-        HStack(spacing: 6) {
-            MachinedSpeakerGrille()
-            Text("DETENT // " + model.theme.modelCode).etched(p).lineLimit(1).minimumScaleFactor(0.65)
-                .accessibilityIdentifier("console.identity")
+        HStack(spacing: 7) {
+            VStack(alignment: .leading, spacing: 2) {
+                DetentMark(palette: p)
+                Text(model.theme.modelCode)
+                    .font(HardwareType.label).tracking(1.4).foregroundStyle(p.secondaryInk)
+                    .accessibilityIdentifier("console.identity")
+            }
+            .lineLimit(1).minimumScaleFactor(0.68)
             Spacer(minLength: 0)
             headerButton("dock", "Nightstand", .dock) { Image(systemName: "bed.double.fill") }
             headerButton("telemetry", "Wake history", .telemetry) {
-                HStack(spacing: 4) {
-                    HardwareLEDIndicator(isLit: model.streaks.currentStreak > 0, color: p.accentSecondary)
-                    Text("\(model.streaks.currentStreak)D").font(HardwareType.label)
-                }
+                Image(systemName: "chart.bar.fill")
+                    .overlay(alignment: .topTrailing) {
+                        if model.streaks.currentStreak > 0 {
+                            HardwareLEDIndicator(isLit: true, color: p.accentSecondary).offset(x: 7, y: -4)
+                        }
+                    }
             }
             headerButton("settings", "Settings", .settings) { Image(systemName: "slider.horizontal.3") }
         }
@@ -92,11 +111,10 @@ struct ConsoleMetrics {
     private func headerButton<Content: View>(_ id: String, _ title: String, _ panel: AppRouter.Panel,
                                             @ViewBuilder content: () -> Content) -> some View {
         Button { router.panel = panel; model.click() } label: {
-            content().font(.system(size: 15, weight: .semibold))
-                .frame(minWidth: 44, minHeight: 34)
-                .background(p.chassisBase.gradient, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(p.chassisBorder))
-                .frame(minHeight: 44).contentShape(Rectangle())
+            content().font(.system(size: 16, weight: .semibold))
+                .frame(width: 41, height: 39)
+                .background(KeySurface(palette: p, radius: 20))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel(title).accessibilityIdentifier("console_\(id)_button")
     }
@@ -105,55 +123,66 @@ struct ConsoleMetrics {
         HStack(spacing: 18) {
             KnurledRotaryWheel(palette: p, diameter: metrics.diameter, isFineMode: model.fine,
                 onToggleFineMode: { model.fine.toggle(); model.click() }, onStepDelta: model.step)
-                .accessibilityValue(String(format: "%02d:%02d", model.active.hour, model.active.minute))
-            HardwareRockerSwitch(palette: p, isArmed: model.active.isEnabled,
-                onResistanceDrag: model.resistance, onToggleArmed: model.setArmed)
+                .accessibilityValue(AlarmReadout.time(hour: model.active.hour, minute: model.active.minute,
+                                                     use24HourClock: model.prefs.use24HourClock))
+            VStack(spacing: 19) {
+                HardwareRockerSwitch(palette: p, isArmed: model.active.isEnabled,
+                    onResistanceDrag: model.resistance, onToggleArmed: model.setArmed)
+                    .disabled(model.arming)
+                if metrics.diameter >= 224 { MachinedSpeakerGrille(rows: 4, cols: 8) }
+            }
         }
     }
 
     private var weekdays: some View {
-        HStack(spacing: 5) {
-            ForEach(0..<7, id: \.self) { i in
-                let day = WeekdayMask.displayOrder[i]
-                let enabled = model.alarm.weekdayMask.contains(day.mask)
-                IndustrialKeycapButton(palette: p, action: {
-                    model.active.weekdayMaskRaw ^= day.mask.rawValue
-                    model.changed()
-                    model.click()
-                }) {
-                    Text(day.letter).font(.system(size: 14, weight: .bold, design: .monospaced))
-                        .foregroundStyle(enabled ? p.primaryInk : p.secondaryInk)
-                }.overlay(alignment: .top) {
-                    Capsule().fill(enabled ? p.hardwareAccent : p.cavityShadow.opacity(0.42))
-                        .frame(width: 16, height: 4).padding(.top, 5)
-                        .shadow(color: enabled ? p.hardwareAccent.opacity(0.45) : .clear, radius: 3)
-                        .allowsHitTesting(false)
-                }.offset(y: enabled ? 1.5 : 0)
-                .accessibilityLabel(day.short).accessibilityValue(enabled ? "On" : "Off")
-                .accessibilityIdentifier("weekday_" + day.short)
+        VStack(spacing: 8) {
+            HStack {
+                Text("REPEAT").etched(p)
+                Spacer()
+                Text(model.alarm.weekdayMask.summaryLabel)
+                    .font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(1)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+            }
+            HStack(spacing: 6) {
+                ForEach(0..<7, id: \.self) { i in
+                    let day = WeekdayMask.displayOrder[i]
+                    let enabled = model.alarm.weekdayMask.contains(day.mask)
+                    IndustrialKeycapButton(palette: p, selected: enabled, action: {
+                        model.active.weekdayMaskRaw ^= day.mask.rawValue
+                        model.changed()
+                        model.click()
+                    }) {
+                        Text(day.letter).font(.system(size: 16, weight: .bold, design: .rounded))
+                    }
+                    .accessibilityLabel(day.short).accessibilityValue(enabled ? "On" : "Off")
+                    .accessibilityIdentifier("weekday_" + day.short)
+                }
             }
         }
     }
 
     private var configuration: some View {
         let a = model.alarm
-        return HStack(spacing: 6) {
-            tile(.tone, a.tone.displayName, a.weekdayMask.summaryLabel)
-            tile(.disarm, a.disarmType.displayName, a.difficulty.displayName)
-            tile(.failsafe, a.snoozeMode.displayName, a.wakeCheckEnabled ? "5M CHECK ON" : "5M CHECK OFF")
+        return HStack(spacing: 8) {
+            tile(.tone, "waveform", a.tone.displayName)
+            tile(.disarm, "lock.fill", a.disarmType.displayName)
+            tile(.failsafe, a.wakeCheckEnabled ? "checkmark.shield.fill" : "zzz", a.snoozeMode.displayName)
         }
     }
 
-    private func tile(_ tab: ConfigTab, _ value: String, _ detail: String) -> some View {
-        Button { router.configure(tab); model.click() } label: {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(tab.rawValue).etched(p)
-                Text(value).font(HardwareType.label)
-                Text(detail).font(.system(size: 9, design: .monospaced)).foregroundStyle(p.secondaryInk)
-            }.lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                .background(p.chassisBase, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(p.chassisBorder))
-        }.buttonStyle(.plain).accessibilityIdentifier("console_config_" + tab.rawValue.lowercased())
+    private func tile(_ tab: ConfigTab, _ symbol: String, _ value: String) -> some View {
+        IndustrialKeycapButton(palette: p, action: { router.configure(tab); model.click() }) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 5) {
+                    Image(systemName: symbol).font(.system(size: 14, weight: .bold))
+                    Text(tab.rawValue).font(HardwareType.label).foregroundStyle(p.secondaryInk)
+                }
+                Text(value).font(.system(size: 12, weight: .bold, design: .monospaced))
+            }
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        }
+        .accessibilityHint(tab == .failsafe ? "Snooze and wake check" : "Configure " + tab.rawValue)
+        .accessibilityIdentifier("console_config_" + tab.rawValue.lowercased())
     }
 }

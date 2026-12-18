@@ -6,6 +6,7 @@ import SwiftUI
     @State private var engine: DualHoldEngine
     @State private var left = false
     @State private var right = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.scenePhase) private var phase
 
     init(palette: HardwareThemePalette, difficulty: DisarmDifficulty, solved: @escaping () -> Void) {
@@ -18,12 +19,15 @@ import SwiftUI
         VStack(spacing: 18) {
             Text("DUAL-HOLD IGNITION").etched(palette)
             ZStack {
-                Circle().stroke(palette.cavityShadow, lineWidth: 10)
+                MachinedDial(palette: palette, diameter: 186, radians: reduced ? 0 : engine.progress * .pi * 4,
+                             graduations: 60, showsIndex: false)
+                Circle().fill(palette.lcdCavity).frame(width: 128)
+                Circle().stroke(palette.cavityShadow, lineWidth: 10).frame(width: 126)
                 Circle().trim(from: 0, to: engine.progress)
                     .stroke(palette.hardwareAccent, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text(engine.progress, format: .percent.precision(.fractionLength(0))).font(HardwareType.counter)
-            }.frame(height: 144)
+                    .frame(width: 126).rotationEffect(.degrees(-90))
+                Text(engine.progress, format: .percent.precision(.fractionLength(0))).font(HardwareType.counter).foregroundStyle(palette.lcdPrimaryDigit)
+            }.frame(height: 194)
             Text("HOLD BOTH PADS · " + String(format: "%.1f S", engine.requiredSeconds)).etched(palette)
             HStack(spacing: 24) {
                 pad("L", left, "dualhold_left_pad")
@@ -61,10 +65,18 @@ import SwiftUI
     private func pad(_ label: String, _ pressed: Bool, _ id: String) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 24).fill(palette.lcdCavity)
-            RoundedRectangle(cornerRadius: 20).fill((pressed ? palette.hardwareAccent : palette.wheelBody).gradient)
-                .padding(6).hardwareShadow(palette)
+            KeySurface(palette: palette, selected: pressed, down: pressed, radius: 20)
+                .overlay {
+                    ForEach(1...4, id: \.self) { i in
+                        Circle().strokeBorder((pressed ? Color.black : palette.primaryInk).opacity(0.09), lineWidth: 1.5)
+                            .padding(CGFloat(i * 7))
+                    }
+                }
+                .padding(7)
+                .offset(y: pressed && !reduced ? 3 : 0)
+                .animation(reduced ? nil : .spring(duration: 0.18), value: pressed)
             VStack(spacing: 12) {
-                Image(systemName: "hand.point.up.fill").font(.largeTitle)
+                Image(systemName: "touchid").font(.largeTitle)
                 Text(label).font(HardwareType.counter)
             }.foregroundStyle(pressed ? .black : palette.primaryInk)
         }.accessibilityElement(children: .ignore).accessibilityLabel(label).accessibilityIdentifier(id)

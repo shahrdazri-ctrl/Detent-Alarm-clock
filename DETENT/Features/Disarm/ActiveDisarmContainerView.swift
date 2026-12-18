@@ -36,9 +36,9 @@ import SwiftData
             if let retry {
                 Button("RETRY STOP") { completeDisarm(usedEmergencyOverride: retry) }
             } else if practice != nil {
-                Button("EXIT PRACTICE") { model.router.audition = nil }.font(HardwareType.label).frame(height: 44)
+                IndustrialKeycapButton(palette: palette, action: { model.router.audition = nil }) { Text("EXIT PRACTICE") }
             } else {
-                Text("DETENT // " + kind.displayName).etched(palette)
+                Text("Hold the bolt for 12s to mute").font(.footnote).foregroundStyle(palette.secondaryInk)
             }
         }.padding(20).foregroundStyle(palette.primaryInk)
         .background(HardwareChassisBackground(palette: palette))
@@ -71,7 +71,7 @@ import SwiftData
                     Text(String(format: "%04.1fs", max(0, time.date.timeIntervalSince(start)))).font(.title3.monospacedDigit())
                     Image(systemName: "hexagon.fill").resizable().scaledToFit().frame(width: 24, height: 24)
                         .overlay(Image(systemName: "minus").foregroundStyle(palette.chassisBase))
-                        .opacity(0.38).frame(width: 48, height: 48)
+                        .opacity(0.72).frame(width: 48, height: 48)
                         .overlay {
                             if held >= 2 {
                                 Circle().trim(from: 0, to: min(1, (held - 2) / 10)).stroke(palette.dangerRed, lineWidth: 2)

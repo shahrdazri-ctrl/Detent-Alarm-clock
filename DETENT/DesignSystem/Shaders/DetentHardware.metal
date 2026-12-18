@@ -41,7 +41,7 @@ static inline float detentHash21(float2 p) {
 
     // Gentle radial edge darkening simulating deep bezel recess
     float2 centered = (uv - 0.5) * 2.0;
-    float vignette = 1.0 - dot(centered, centered) * 0.14;
+    float vignette = 1.0 - dot(centered, centered) * 0.07;
 
     // Subtle 2px horizontal LCD matrix scanlines
     float scan = 1.0 - (sin(position.y * 3.14159265) * 0.5 + 0.5) * scanlineStrength;
@@ -59,23 +59,33 @@ static inline float detentHash21(float2 p) {
     return half4(clamp(result, half3(0.0h), half3(1.0h)), base.a);
 }
 
-// 3. Precision machined radial knurling sheen for the central Rotary Dial
+// Turned aluminum under a fixed studio light. The flutes turn with the
+// finger, while the reflection across the bevel stays in world space.
 [[ stitchable ]] half4 knurledMetalSheen(
-    float2 position,
-    half4 color,
-    float2 center,
-    float rotationRadians,
-    float sheenStrength
+    float2 position, half4 color, float2 center, float rotationRadians, float strength
 ) {
-    if (color.a <= 0.001h) {
-        return color;
-    }
+    if (color.a <= 0.001h) return color;
     float2 delta = position - center;
-    float angle = atan2(delta.y, delta.x) - rotationRadians;
-    // Conic anisotropic brushed metal highlight responding dynamically to dial rotation
-    float anisotropic = cos(angle * 2.0 - 0.785398) * 0.5 + 0.5;
-    float fineGrooves = sin(angle * 120.0) * 0.012;
-    half modulation = half((anisotropic - 0.5) * sheenStrength + fineGrooves);
-    half3 rgb = clamp(color.rgb + modulation, half3(0.0h), half3(1.0h));
-    return half4(rgb, color.a);
+    float r = length(delta) / max(center.x, 1.0);
+    float a = atan2(delta.y, delta.x);
+    float incidence = cos(a + 2.15);
+    float grain = detentHash21(floor(position * 2.0)) - 0.5;
+    float rings = sin(length(delta) * 7.0) * 0.017;
+    float beam = cos(2.0 * a + 1.2 + 0.19 * sin(rotationRadians));
+    float polish = pow(max(0.0, cos(4.0 * a - 0.5)), 6.0);
+    float face = 0.055 * beam + 0.08 * polish + 0.08 * incidence * r + rings + grain * 0.04;
+    // Convex outer lip, cut ribs and a fine chamfer.
+    float ribs = cos((a - rotationRadians) * 108.0);
+    float edge = -0.26 + incidence * 0.2 + ribs * 0.14
+        + pow(max(0.0, sin((a - rotationRadians) * 108.0)), 4.0) * 0.19;
+    float spec = 0.35 * incidence + 0.12 * beam;
+    float light = mix(face, spec, smoothstep(0.858, 0.89, r));
+    light = mix(light, edge, smoothstep(0.897, 0.91, r));
+    light = mix(light, spec, smoothstep(0.97, 0.995, r));
+    light -= 0.17 * (1.0 - smoothstep(0.0, 0.008, abs(r - 0.851)));
+    light -= 0.11 * (1.0 - smoothstep(0.0, 0.009, abs(r - 0.55)));
+    // Retain detail on blackened metal without washing it out.
+    float dark = 1.0 - smoothstep(0.15, 0.6, float(color.r));
+    light = mix(light, light * 0.58 + smoothstep(0.90, 0.91, r) * 0.13, dark);
+    return half4(clamp(color.rgb + half(light * strength), half3(0), half3(1)), color.a);
 }

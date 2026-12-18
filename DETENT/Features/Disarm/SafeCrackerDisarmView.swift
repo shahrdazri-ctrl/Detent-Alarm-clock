@@ -15,8 +15,10 @@ import SwiftUI
     }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             HStack {
+                Text("SAFE-CRACKER").font(HardwareType.label)
+                Spacer()
                 ForEach(engine.targets.indices, id: \.self) { i in
                     HardwareLEDIndicator(isLit: i < engine.lockedCount, color: palette.accentSecondary)
                 }
@@ -38,21 +40,22 @@ import SwiftUI
     private func dial(_ size: CGFloat) -> some View {
         let radius = size / 2
         return ZStack {
-            Circle().fill(palette.wheelBody.gradient)
-                .modifier(WheelSheen(diameter: size, rotation: Double(engine.currentTick) * .pi / 30))
-                .clipShape(Circle()).hardwareShadow(palette)
+            MachinedDial(palette: palette, diameter: size, radians: Double(engine.currentTick) * .pi / 30,
+                         graduations: 60, showsIndex: false)
+                .shadow(color: palette.wheelRimShadow, radius: 7, y: 5)
             ForEach(0..<60, id: \.self) { i in
                 let major = i % 5 == 0
                 VStack(spacing: 4) {
                     Capsule().fill(major ? palette.wheelTickMajor : palette.wheelTickMinor)
-                        .frame(width: major ? 3 : 1, height: major ? 17 : 8)
+                        .frame(width: major ? 3 : 1, height: major ? size * 0.035 : size * 0.015)
                     if major { Text(String(format: "%02d", i)).font(HardwareType.label) }
                     Spacer()
-                }.padding(.top, 6).rotationEffect(.degrees(Double(engine.currentTick - i) * 6))
+                }.padding(.top, size * 0.151).rotationEffect(.degrees(Double(engine.currentTick - i) * 6))
             }
             Capsule().fill(palette.hardwareAccent).frame(width: 6, height: 24).offset(y: 12 - radius)
-            Circle().fill(palette.lcdCavity).frame(width: size * 0.43)
-            Text(String(format: "%02d", engine.currentTick)).font(HardwareType.lcd).foregroundStyle(palette.lcdPrimaryDigit)
+            DialHub().frame(width: size * 0.43, height: size * 0.43)
+            Text(String(format: "%02d", engine.currentTick)).font(.system(size: size * 0.2, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(palette.lcdPrimaryDigit)
         }.frame(width: size, height: size).contentShape(Circle())
         .gesture(DragGesture(minimumDistance: 2).onChanged { value in
             let result = tracker.updateDrag(point: value.location, center: CGPoint(x: radius, y: radius), isFineMode: true)

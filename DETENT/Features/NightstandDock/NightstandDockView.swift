@@ -17,9 +17,16 @@ import SwiftUI
                 ZStack {
                     Color.black.ignoresSafeArea()
                     clock(tick.date)
-                        .padding(.horizontal, 18)
+                        .padding(.horizontal, 29).padding(.vertical, 62)
                         .offset(offset).animation(reduced ? nil : .easeInOut(duration: 1.2), value: offset)
                     VStack {
+                        HStack {
+                            Image(systemName: "moon.stars.fill")
+                            Text(tick.date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()).uppercased())
+                            Spacer()
+                            if dock.controls { Label("SLIDE TO DIM", systemImage: "arrow.up.and.down") }
+                        }.font(.system(size: 12, weight: .bold, design: .monospaced)).tracking(1.6)
+                        .padding(.horizontal, 22).frame(height: 52)
                         Spacer()
                         HStack {
                             alarm
@@ -31,7 +38,7 @@ import SwiftUI
                                 Button("EXIT DOCK") { model.router.panel = nil }.frame(minHeight: 44)
                                     .accessibilityIdentifier("dock_exit")
                             }
-                        }.font(HardwareType.label).lineLimit(1).minimumScaleFactor(0.55)
+                        }.font(.system(size: 13, weight: .bold, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.65)
                         .padding(.horizontal, 16).frame(height: 52)
                     }
                     if dock.dimVisible {
@@ -76,23 +83,19 @@ import SwiftUI
         let h = Calendar.current.component(.hour, from: date)
         let m = Calendar.current.component(.minute, from: date)
         let full = model.prefs.use24HourClock
-        let hour = full ? h : (h + 11) % 12 + 1
         let pulse = 0.675 + 0.325 * sin(date.timeIntervalSinceReferenceDate * 2 * .pi)
-        return HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(String(format: "%02d", hour))
-            Text(":").opacity(reduced ? 1 : pulse)
-            Text(String(format: "%02d", m))
-            if !full { Text(h < 12 ? " AM" : " PM").font(.title3.monospaced()) }
-        }.font(HardwareType.dock).lineLimit(1).minimumScaleFactor(0.48)
-        .accessibilityElement(children: .ignore).accessibilityLabel(date.formatted(date: .omitted, time: .shortened))
+        return SegmentClock(hour: h, minute: m, use24HourClock: full, ink: amber, accent: amber,
+                            colonOpacity: reduced ? 1 : pulse)
+            .accessibilityIdentifier("nightstand_clock")
     }
 
     private var alarm: some View {
         return HStack(spacing: 6) {
             HardwareLEDIndicator(isLit: next.nextAlarmIsArmed, color: amber)
             if next.nextAlarmIsArmed {
-                Text(String(format: "ALARM %02d:%02d · ", next.nextAlarmHour, next.nextAlarmMinute)
-                    + (next.descriptor?.disarmType.displayName ?? next.nextAlarmDisarmTag))
+                Text("ALARM " + AlarmReadout.time(hour: next.nextAlarmHour, minute: next.nextAlarmMinute,
+                    use24HourClock: model.prefs.use24HourClock) + " · " +
+                    (next.descriptor?.disarmType.displayName ?? next.nextAlarmDisarmTag))
             } else { Text("NO ALARM ARMED") }
         }
     }
