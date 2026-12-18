@@ -29,3 +29,5 @@
 - M2 local preflight corrected scalar math.exp on the brass envelope array and excluded binary files from source grep. All ten asset blob hashes verified before commit.
 
 - M5 run 50235443597 failed at ConsoleView.swift:104. Swift inferred a throwing gesture callback from the haptic pattern expression. Moved dispatch to a nonthrowing view model method in ec63659.
+
+- M8 run 50242247689 failed at RootContainerView.swift:117. Restored the missing closing brace after separating the mixer and dock from sheet routing.

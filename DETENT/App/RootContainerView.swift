@@ -107,6 +107,7 @@ import SwiftData
                     case .telemetry: telemetry(model)
                     case .dock: NightstandDockView(model: model)
                     case .windDown: WindDownDrawerView(model: model)
+                    }
                 }
                 .presentationDragIndicator(.visible)
                 .modifier(PanelMessages(router: router))
