@@ -67,7 +67,11 @@ import SwiftData
         }, set: { router.panel = $0 })
         return GeometryReader { geo in
             ZStack(alignment: .top) {
-                if router.panel == .dock {
+                // The full-screen store owns the visible surface while open.
+                // Keep alarm observation and presentation outside this branch.
+                if sheet.wrappedValue == nil, !router.showRitual, let context = router.upgrade {
+                    UpgradeScreen(model: model, context: context)
+                } else if router.panel == .dock {
                     NightstandDockView(model: model).transition(.opacity)
                 } else {
                     ConsoleView(model: model).transition(.opacity)
@@ -128,20 +132,32 @@ private struct PanelMessages: ViewModifier {
     var root = false
     func body(content: Content) -> some View {
         let visible = !root || router.panel == nil || router.panel == .windDown || router.panel == .dock
+        let coverSheet = !root && !router.showRitual && router.upgrade != nil
         return content
             .alert("DETENT", isPresented: Binding(get: { visible && router.issue != nil },
                 set: { if !$0 { router.issue = nil } })) {
                 Button("Close") { router.issue = nil }
             } message: { Text(router.issue ?? "") }
-            .accessibilityHidden(visible && router.upgrade != nil)
+            // Preserve the editor's local state when upgrading from a sheet.
+            .accessibilityHidden(coverSheet)
+            .allowsHitTesting(!coverSheet)
             .overlay {
-                if visible, !router.showRitual, let context = router.upgrade {
-                    PaywallView(palette: model.palette, context: context, billing: model.billing,
-                        onDismiss: { router.upgrade = nil }, onUnlocked: {
-                            if let theme = model.previewTheme { model.applyTheme(theme) }
-                            router.upgrade = nil
-                        })
+                if coverSheet, let context = router.upgrade {
+                    UpgradeScreen(model: model, context: context)
                 }
             }
+    }
+}
+
+private struct UpgradeScreen: View {
+    let model: ConsoleViewModel
+    let context: PaywallTriggerContext
+
+    var body: some View {
+        PaywallView(palette: model.palette, context: context, billing: model.billing,
+            onDismiss: { model.router.upgrade = nil }, onUnlocked: {
+                if let theme = model.previewTheme { model.applyTheme(theme) }
+                model.router.upgrade = nil
+            })
     }
 }

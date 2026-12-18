@@ -35,10 +35,12 @@ import XCTest
         // Measure from presentation. The app may still be loading its store
         // when the launch animation ends, before a button has a screen frame.
         element(app, "paywall_header")
-        let close = app.buttons["paywall_dismiss_button"]
+        let close = app.buttons["paywall_dismiss_button"].firstMatch
+        XCTAssertTrue(close.exists)
+        let frame = close.frame
+        XCTAssertTrue(app.frame.contains(frame))
+        XCTAssertGreaterThanOrEqual(frame.height, 44)
         XCTAssertTrue(close.wait(for: \.isHittable, toEqual: true, timeout: 1))
-        XCTAssertTrue(app.frame.contains(close.frame))
-        XCTAssertGreaterThanOrEqual(close.frame.height, 44)
         close.tap()
         element(app, "console_arm_switch")
     }
