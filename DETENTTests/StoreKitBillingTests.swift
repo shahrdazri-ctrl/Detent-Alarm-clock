@@ -88,13 +88,13 @@ final class StoreKitBillingTests: XCTestCase {
     }
 
     func testSimulatedPurchaseFailureReturnsCleanErrorWithoutCrashing() async throws {
-        session.failTransactionsEnabled = true
+        try await session.setSimulatedError(.generic(.unknown), forAPI: .purchase)
         await billing.loadProducts()
         let outcome = await billing.purchase(productID: AppConstants.ProductID.annual)
         if case .failed = outcome {
             XCTAssertFalse(billing.entitlementState.isPro)
         } else {
-            XCTFail("Expected clean .failed outcome when failTransactionsEnabled is true")
+            XCTFail("Expected clean .failed outcome for simulated purchase error")
         }
     }
 }
