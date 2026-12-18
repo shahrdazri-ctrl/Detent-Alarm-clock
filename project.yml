@@ -28,6 +28,7 @@ settings:
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     DEAD_CODE_STRIPPING: "YES"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: "YES"
     IPHONEOS_DEPLOYMENT_TARGET: "26.1"
     TARGETED_DEVICE_FAMILY: "1"
     ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: "YES"
@@ -67,6 +68,7 @@ targets:
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true
         UIApplicationSupportsIndirectInputEvents: true
+        CADisableMinimumFrameDurationOnPhone: true
         UILaunchScreen:
           UIColorName: "LaunchBackground"
         UISupportedInterfaceOrientations:
