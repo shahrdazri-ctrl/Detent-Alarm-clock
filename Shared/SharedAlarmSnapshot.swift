@@ -1,6 +1,7 @@
 import Foundation
 
 struct SharedAlarmSnapshot: Codable, Sendable, Equatable {
+    var recentDays: [DotMatrixCellState]? = nil
     var descriptor: AlarmDescriptor?
     var nextAlarmID: UUID?
     var nextAlarmSlotNumber = 1

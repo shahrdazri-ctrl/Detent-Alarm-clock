@@ -134,6 +134,11 @@ targets:
     sources:
       - path: Shared
       - path: DetentWidgetExtension
+      - path: DETENT/Services/AlarmKit/AlarmKitManager.swift
+      - path: DETENT/Services/AlarmKit/AlarmAppIntents.swift
+      - path: DETENT/Services/AlarmKit/AlarmSchedulingProtocol.swift
+      - path: DETENT/DesignSystem/Components/MachinedSpeakerGrille.swift
+      - path: DETENT/DesignSystem/Components/HardwareLEDIndicator.swift
     info:
       path: Config/Info-Widget.plist
       properties:

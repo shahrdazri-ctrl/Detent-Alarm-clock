@@ -194,7 +194,7 @@ import SwiftData
             return (value, date)
         }.min { $0.1 < $1.1 }
         let value = upcoming?.0 ?? alarm
-        services.store.saveSnapshot(SharedAlarmSnapshot(descriptor: value, nextAlarmID: value.id,
+        services.store.saveSnapshot(SharedAlarmSnapshot(recentDays: streaks.ninetyDayGrid.suffix(14).map(\.state), descriptor: value, nextAlarmID: value.id,
             nextAlarmSlotNumber: value.slotNumber, nextAlarmHour: value.hour, nextAlarmMinute: value.minute,
             nextAlarmLabel: value.label, nextAlarmFireDate: upcoming?.1, nextAlarmIsArmed: value.isEnabled,
             nextAlarmDisarmTag: value.disarmType.shortTag, nextAlarmRepeatSummary: value.weekdayMask.summaryLabel,

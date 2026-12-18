@@ -15,8 +15,8 @@
 | M5 | Main Hardware Console, Rotary Wheel & Arm Switch | 2.5h | VERIFIED_GREEN | ec63659 | 50236698181 | Console geometry, slot editing and simulator controls passed |
 | M6 | Production AlarmKit Engine, Intents & Wake Check | 2.5h | VERIFIED_GREEN | e87eb29 | 50238405979 | AlarmKit API build and ten scheduler tests passed. Device sign-off pending. |
 | M7 | 3 Mechanical Disarm Puzzles, Override & Victory | 2.5h | VERIFIED_GREEN | 14873b6 | 50239937276 | 57 unit tests and console launch passed |
-| M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | AWAITING CI | - | - | - |
-| M9 | DetentWidgetExtension (Live Activity/Widgets/CC) | 1.5h | PENDING | - | - | - |
+| M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | VERIFIED_GREEN | 7b23785 | 50243221712 | Dock and mixer build passed |
+| M9 | DetentWidgetExtension (Live Activity/Widgets/CC) | 1.5h | AWAITING CI | - | - | - |
 | M10 | Telemetry, Share Card, 30s Onboarding & StoreKit 2 | 2.0h | PENDING | - | - | - |
 | M11 | 14-Screen Visual QA, App Store Kit & Final Gate | 1.5h | PENDING | - | - | - |
 
@@ -30,4 +30,4 @@
 
 - M5 run 50235443597 failed at ConsoleView.swift:104. Swift inferred a throwing gesture callback from the haptic pattern expression. Moved dispatch to a nonthrowing view model method in ec63659.
 
-- M8 run 50242247689 failed at RootContainerView.swift:117. Restored the missing closing brace after separating the mixer and dock from sheet routing.
+- M8 run 50242247689 failed at RootContainerView.swift:117. Restored the missing closing brace after separating the mixer and dock from sheet routing in 7b23785.
