@@ -7,7 +7,7 @@
 ## Milestone Tracker
 | ID | Milestone | Budget | Status | Commit SHA | GitHub Actions Run | Notes / SDK Findings |
 | :-: | :--- | :---: | :---: | :---: | :---: | :--- |
-| M0 | Repo, XcodeGen, StoreKit & CI Bootstrap | 1.5h | PENDING | - | - | - |
+| M0 | Repo, XcodeGen, StoreKit & CI Bootstrap | 1.5h | AWAITING CI | 8a74de3 | - | Local audit, YAML and StoreKit JSON passed. Awaiting simulator results. |
 | M1 | Shared Constants, Models, SwiftData & Schedule Math | 2.0h | PENDING | - | - | - |
 | M2 | Autonomous DSP 6 Chimes + 4x 1024px App Icons | 2.0h | PENDING | - | - | - |
 | M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | PENDING | - | - | - |
