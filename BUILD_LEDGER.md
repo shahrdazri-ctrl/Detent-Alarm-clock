@@ -12,7 +12,7 @@
 | M2 | Autonomous DSP 6 Chimes + 4x 1024px App Icons | 2.0h | VERIFIED_GREEN | 10d5b10 | 50229615426 | Six CAFs verified by afinfo and bundle tests, four icons compiled |
 | M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | VERIFIED_GREEN | 47caef1 | 50231567888 | Design system build, rotary math and simulator launch passed |
 | M4 | Custom CoreHaptics & Real-Time AVAudioEngine | 2.0h | VERIFIED_GREEN | 7ec315a | 50233459495 | Audio buffer, DSP, haptic construction and simulator launch passed |
-| M5 | Main Hardware Console, Rotary Wheel & Arm Switch | 2.5h | PENDING | - | - | - |
+| M5 | Main Hardware Console, Rotary Wheel & Arm Switch | 2.5h | AWAITING CI | - | - | - |
 | M6 | Production AlarmKit Engine, Intents & Wake Check | 2.5h | PENDING | - | - | - |
 | M7 | 3 Mechanical Disarm Puzzles, Override & Victory | 2.5h | PENDING | - | - | - |
 | M8 | 3-Fader Bedtime Wind-Down & OLED Nightstand Dock | 1.5h | PENDING | - | - | - |
