@@ -193,20 +193,21 @@ def main() -> None:
     from pathlib import Path
     root = Path(args.input_dir)
     manifest = root / "manifest.json"
+    tokens = re.findall(r'captureScreen\(named: "([^"]+)"', Path("DETENTUITests/VisualAuditUITests.swift").read_text())
+    assert len(set(tokens)) == 14
     def normalize(obj):
         if isinstance(obj, list):
             for item in obj: normalize(item)
         elif isinstance(obj, dict):
             if "exportedFileName" in obj:
-                match = re.search(r"(\d\d_[a-z0-9_]+)", obj.get("suggestedHumanReadableName", "") or obj.get("name", ""))
-                if match:
+                name = obj.get("suggestedHumanReadableName", "") or obj.get("name", "")
+                token = next((t for t in tokens if t in name), None)
+                if token:
                     src = root / obj["exportedFileName"]
-                    dest = root / (match[1].rstrip("_") + ".png")
+                    dest = root / (token + ".png")
                     if src != dest: shutil.copyfile(src, dest)
             for item in obj.values(): normalize(item)
     if manifest.exists(): normalize(json.loads(manifest.read_text()))
-    tokens = re.findall(r'captureScreen\(named: "([^"]+)"', Path("DETENTUITests/VisualAuditUITests.swift").read_text())
-    assert len(set(tokens)) == 14
     for token in tokens:
         raw = find_source_png(args.input_dir, token)
         if not raw: raise RuntimeError(f"Missing {token}: {list(root.iterdir())}")

@@ -211,7 +211,9 @@ jobs:
           slides = list(Path("AppStore/Screenshots").glob("Slide_*.png"))
           assert len(raw) == 14 and len(slides) == 6
           for source in raw + slides:
-              copy = Path("build/retrieved") / source
+              matches = list(Path("build/retrieved").rglob(source.name))
+              assert len(matches) == 1, (source, matches)
+              copy = matches[0]
               assert copy.read_bytes() == source.read_bytes(), source
               with Image.open(copy) as im:
                   print("Verified downloaded PNG", source.name, im.size, im.mode)
