@@ -5,19 +5,19 @@ echo "=== DETENT STATIC ANTI-SLOP & HYGIENE AUDIT ==="
 FAIL=0
 
 # 1. Zero TODO / FIXME / TBD / placeholder / fatalError("Not implemented") in Swift sources
-if grep -rnE "TODO:|FIXME:|TBD:|fatalError\(\"Not implemented|unimplemented\(" DETENT Shared DetentWidgetExtension 2>/dev/null; then
+if grep -rnIE "TODO:|FIXME:|TBD:|fatalError\(\"Not implemented|unimplemented\(" DETENT Shared DetentWidgetExtension 2>/dev/null; then
   echo "FAIL: Found unfinished TODO/FIXME/stub markers in Swift sources!"
   FAIL=1
 fi
 
 # 2. Zero raw print() calls in production Swift targets (must use OSLog Logger)
-if grep -rnE "(^|[^a-zA-Z0-9_])print\(" DETENT Shared DetentWidgetExtension 2>/dev/null; then
+if grep -rnIE "(^|[^a-zA-Z0-9_])print\(" DETENT Shared DetentWidgetExtension 2>/dev/null; then
   echo "FAIL: Found raw print() statements in production code; use OSLog Logger instead!"
   FAIL=1
 fi
 
 # 3. Zero forbidden AI-slop terminology in user-facing Swift UI strings
-if grep -rniE "AI Coach|AI Sleep|ChatGPT|LLM|Weekly \$|per week" DETENT Shared DetentWidgetExtension 2>/dev/null; then
+if grep -rniIE "AI Coach|AI Sleep|ChatGPT|LLM|Weekly \$|per week" DETENT Shared DetentWidgetExtension 2>/dev/null; then
   echo "FAIL: Found banned AI-slop or weekly dark-pattern copy!"
   FAIL=1
 fi

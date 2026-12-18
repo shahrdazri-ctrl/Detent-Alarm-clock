@@ -42,6 +42,19 @@ targets:
       - path: DETENT
         excludes:
           - "**/*.md"
+          - "Resources/Sounds/**"
+      - path: DETENT/Resources/Sounds/alpine_bell.caf
+        buildPhase: resources
+      - path: DETENT/Resources/Sounds/analog_quartz.caf
+        buildPhase: resources
+      - path: DETENT/Resources/Sounds/dieter_pulse.caf
+        buildPhase: resources
+      - path: DETENT/Resources/Sounds/heavy_brass.caf
+        buildPhase: resources
+      - path: DETENT/Resources/Sounds/tape_chord.caf
+        buildPhase: resources
+      - path: DETENT/Resources/Sounds/warm_marimba.caf
+        buildPhase: resources
       - path: Config/Detent.storekit
         buildPhase: none
     info:
