@@ -32,8 +32,13 @@ import XCTest
 
     func testPaywallDismissesCleanlyWithoutDarkPatternDelay() {
         let app = launch(["-UITEST_FORCE_PAYWALL"])
+        // Measure from presentation. The app may still be loading its store
+        // when the launch animation ends, before a button has a screen frame.
+        element(app, "paywall_header")
         let close = app.buttons["paywall_dismiss_button"]
         XCTAssertTrue(close.wait(for: \.isHittable, toEqual: true, timeout: 1))
+        XCTAssertTrue(app.frame.contains(close.frame))
+        XCTAssertGreaterThanOrEqual(close.frame.height, 44)
         close.tap()
         element(app, "console_arm_switch")
     }

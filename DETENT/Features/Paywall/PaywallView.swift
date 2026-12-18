@@ -61,7 +61,6 @@ struct PaywallView: View {
             HardwareChassisBackground(palette: palette)
 
             VStack(spacing: 0) {
-                    // Top Bar: Honest, Immediately Visible Dismiss Button (Zero Dark Patterns)
                     HStack {
                         Text(context.eyebrow)
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
@@ -70,6 +69,7 @@ struct PaywallView: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .background(Capsule().fill(palette.hardwareAccent))
+                            .accessibilityIdentifier("paywall_header")
 
                         Spacer()
 
@@ -78,7 +78,8 @@ struct PaywallView: View {
                                 .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                 .foregroundStyle(palette.primaryInk)
                                 .padding(.horizontal, 12)
-                                .frame(minHeight: 44)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
                                 .background(
                                     Capsule()
                                         .fill(palette.chassisPlate)
@@ -86,6 +87,7 @@ struct PaywallView: View {
                                 )
                         }
                         .buttonStyle(.plain)
+                        .accessibilityActivationPoint(UnitPoint.center)
                         .accessibilityIdentifier("paywall_dismiss_button")
                     }
 
