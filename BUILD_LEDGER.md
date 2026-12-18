@@ -8,7 +8,7 @@
 | ID | Milestone | Budget | Status | Commit SHA | GitHub Actions Run | Notes / SDK Findings |
 | :-: | :--- | :---: | :---: | :---: | :---: | :--- |
 | M0 | Repo, XcodeGen, StoreKit & CI Bootstrap | 1.5h | VERIFIED_GREEN | 853ffc3 | [50226273831](https://github.com/shahrdazri-ctrl/Detent-Alarm-clock/actions/runs/50226273831) | Audit, build, unit and launch tests passed |
-| M1 | Shared Constants, Models, SwiftData & Schedule Math | 2.0h | PENDING | - | - | - |
+| M1 | Shared Constants, Models, SwiftData & Schedule Math | 2.0h | AWAITING CI | - | - | - |
 | M2 | Autonomous DSP 6 Chimes + 4x 1024px App Icons | 2.0h | PENDING | - | - | - |
 | M3 | Industrial Design System, 4 Themes & Metal Shaders | 2.5h | PENDING | - | - | - |
 | M4 | Custom CoreHaptics & Real-Time AVAudioEngine | 2.0h | PENDING | - | - | - |
