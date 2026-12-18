@@ -48,8 +48,10 @@ jobs:
             brew install xcodegen
           fi
           xcodegen --version
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pillow numpy
+          python3 -m venv "$RUNNER_TEMP/detent-python"
+          echo "$RUNNER_TEMP/detent-python/bin" >> "$GITHUB_PATH"
+          source "$RUNNER_TEMP/detent-python/bin/activate"
+          python3 -m pip install pillow numpy pyyaml
 
       - name: Run Autonomous Asset Generators & DSP Verification
         run: |
